@@ -1,0 +1,3297 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DocuWork — Dokumentasi Kegiatan & Export DOCX</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#2563eb',
+              600: '#1d4ed8',
+              700: '#1e40af',
+            },
+            accent: {
+              500: '#f97316',
+              600: '#ea580c',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Library DOCX v8.5.0 UMD & FileSaver.js -->
+  <script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+  <!-- Google Identity Services (GIS) untuk Autentikasi Gmail Langsung di Android & PC -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    @media print {
+      body * {
+        visibility: hidden !important;
+      }
+      #printPaperArea, #printPaperArea * {
+        visibility: visible !important;
+      }
+      #printPaperArea {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 12mm !important;
+        box-shadow: none !important;
+        transform: none !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 min-h-screen flex flex-col">
+
+  <!-- ==================== STICKY HEADER & REALTIME CLOCK ==================== -->
+  <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Brand & Status Penyimpanan -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center text-white shadow-md shadow-blue-600/20">
+              <i data-lucide="camera" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">DocuWork</h1>
+                <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                  Laporan &amp; Cloud Sync
+                </span>
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Dokumentasi Kegiatan Pekerjaan &amp; Export Tabel .DOCX</p>
+            </div>
+          </div>
+
+          <!-- Tombol Dark Mode Mobile -->
+          <button type="button" onclick="toggleDarkMode()" aria-label="Ganti Tema" class="lg:hidden p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+            <i data-lucide="moon" class="w-5 h-5 dark:hidden"></i>
+            <i data-lucide="sun" class="w-5 h-5 hidden dark:block text-amber-400"></i>
+          </button>
+        </div>
+
+        <!-- Jam Realtime & Aksi Utama -->
+        <div class="flex flex-wrap items-center justify-between lg:justify-end gap-2 sm:gap-3">
+          <!-- Live Realtime Clock Pill -->
+          <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-xs font-medium">
+            <span class="relative flex h-2.5 w-2.5">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+            </span>
+            <span id="liveClockDisplay" class="tabular-nums text-slate-700 dark:text-slate-200 font-semibold">Memuat waktu...</span>
+          </div>
+
+          <!-- Status Storage Badge -->
+          <button type="button" onclick="openModal('cloudModal')" id="storageStatusBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-800 border border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800 hover:opacity-90 transition">
+            <i data-lucide="server" class="w-3.5 h-3.5"></i>
+            <span id="storageStatusText">Nextcloud Aktif</span>
+          </button>
+
+          <!-- Action Buttons -->
+          <div class="flex items-center gap-2">
+            <!-- Pengaturan Cloud -->
+            <button type="button" onclick="openModal('cloudModal')" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 shadow-sm transition">
+              <i data-lucide="cloud" class="w-4 h-4 text-blue-600 dark:text-blue-400"></i>
+              <span class="hidden sm:inline">Penyimpanan Cloud</span>
+              <span class="sm:hidden">Cloud</span>
+            </button>
+
+            <!-- Preview Output -->
+            <button type="button" onclick="openPreviewOutputModal()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-blue-200 dark:border-blue-800 bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/70 dark:hover:bg-blue-900/70 text-blue-700 dark:text-blue-300 shadow-sm transition">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+              <span>Preview Output</span>
+            </button>
+
+            <!-- Export DOCX -->
+            <button type="button" onclick="openExportModal()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-orange-500 hover:bg-orange-600 text-white shadow-md shadow-orange-500/20 transition">
+              <i data-lucide="file-down" class="w-4 h-4"></i>
+              <span>Export .DOCX</span>
+            </button>
+
+            <!-- Dark Mode Desktop -->
+            <button type="button" onclick="toggleDarkMode()" aria-label="Ganti Tema" class="hidden lg:inline-flex p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+              <i data-lucide="moon" class="w-5 h-5 dark:hidden"></i>
+              <i data-lucide="sun" class="w-5 h-5 hidden dark:block text-amber-400"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Ringkasan Statistik & Tombol Tambah Kegiatan -->
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div class="flex flex-wrap items-center gap-4 sm:gap-6">
+        <div>
+          <p class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total Sesi</p>
+          <p id="statActivities" class="text-2xl font-extrabold text-slate-900 dark:text-white">0</p>
+        </div>
+        <div class="h-8 w-px bg-slate-200 dark:bg-slate-800"></div>
+        <div>
+          <p class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total Foto</p>
+          <p id="statPhotos" class="text-2xl font-extrabold text-blue-600 dark:text-blue-400">0</p>
+        </div>
+        <div class="h-8 w-px bg-slate-200 dark:bg-slate-800 hidden sm:block"></div>
+        <div class="hidden sm:block">
+          <p class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Tersinkron ke Cloud</p>
+          <p id="statSynced" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">0</p>
+        </div>
+        <div class="h-8 w-px bg-slate-200 dark:bg-slate-800 hidden md:block"></div>
+        <div class="hidden md:block">
+          <p class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Kapasitas Lokal</p>
+          <div class="flex items-center gap-2">
+            <p id="statStorageSize" class="text-sm font-bold text-slate-700 dark:text-slate-200">0 KB</p>
+            <button type="button" onclick="confirmResetAllData()" title="Reset & Hapus Semua Data Lokal" class="text-[11px] font-semibold text-red-600 dark:text-red-400 hover:underline">Reset</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button type="button" id="syncAllHeaderBtn" onclick="syncAllToCloud()" class="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/60 transition">
+          <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+          <span>Sinkronkan Cloud</span>
+        </button>
+
+        <button type="button" onclick="openPreviewOutputModal()" class="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-700 shadow-sm transition">
+          <i data-lucide="eye" class="w-4 h-4 text-blue-600 dark:text-blue-400"></i>
+          <span>Preview Output</span>
+        </button>
+
+        <button type="button" onclick="openNewActivityModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-600/20 transition">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>Tambah Sesi</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Container Daftar Kegiatan -->
+    <div id="activitiesContainer" class="space-y-6">
+      <!-- Dirender dinamis oleh JS -->
+    </div>
+
+    <!-- Bilah Aksi Bawah -->
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 text-center sm:text-left">
+        Selesai mendokumentasikan kegiatan? Periksa tampilan halaman terlebih dahulu sebelum mengunduh atau menyimpan ke Cloud Drive.
+      </div>
+      <div class="flex items-center gap-2.5 w-full sm:w-auto justify-center sm:justify-end">
+        <button type="button" onclick="openPreviewOutputModal()" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold border border-blue-300 dark:border-blue-700 bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/60 transition">
+          <i data-lucide="eye" class="w-4 h-4"></i>
+          <span>Preview Output</span>
+        </button>
+        <button type="button" onclick="openExportModal()" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-orange-500 hover:bg-orange-600 text-white shadow-md shadow-orange-500/20 transition">
+          <i data-lucide="file-down" class="w-4 h-4"></i>
+          <span>Export .DOCX</span>
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Input File Tersembunyi untuk Ganti/Retake Foto -->
+  <input type="file" id="retakeFileInput" accept="image/*" class="hidden" onchange="handleRetakeFileChange(event)" />
+
+  <!-- ==================== MODAL 1: TAMBAH / EDIT KEGIATAN ==================== -->
+  <div id="activityModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-lg w-full shadow-2xl overflow-hidden my-8">
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h2 id="activityModalTitle" class="text-lg font-bold text-slate-900 dark:text-white">Informasi Kegiatan (Opsional)</h2>
+        <button type="button" onclick="closeModal('activityModal')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="activityForm" onsubmit="saveActivityForm(event)" class="p-6 space-y-4">
+        <input type="hidden" id="editActivityId" value="" />
+        <div>
+          <label class="block text-sm font-semibold mb-1.5 text-slate-700 dark:text-slate-200">Judul Kegiatan Pekerjaan <span class="text-xs font-normal text-slate-400">(Input Manual / Opsional)</span></label>
+          <input type="text" id="actTitleInput" placeholder="Ketik judul kegiatan secara manual atau biarkan kosong..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-sm font-semibold mb-1.5 text-slate-700 dark:text-slate-200">Nama Site / Lokasi</label>
+            <input type="text" id="actLocationInput" placeholder="Contoh: Nama Site" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold mb-1.5 text-slate-700 dark:text-slate-200">PIC / Teknisi</label>
+            <input type="text" id="actPicInput" placeholder="Contoh: Tim Teknis NTB" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-sm font-semibold mb-1.5 text-slate-700 dark:text-slate-200">Waktu Mulai</label>
+            <input type="datetime-local" id="actStartTimeInput" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold mb-1.5 text-slate-700 dark:text-slate-200">Waktu Selesai</label>
+            <input type="datetime-local" id="actEndTimeInput" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold mb-1.5 text-slate-700 dark:text-slate-200">Catatan Kegiatan</label>
+          <textarea id="actDescInput" rows="2" placeholder="Tuliskan catatan ringkas atau lingkup pekerjaan..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"></textarea>
+        </div>
+        <div class="pt-2 flex items-center justify-end gap-2.5">
+          <button type="button" onclick="closeModal('activityModal')" class="px-4 py-2.5 rounded-xl text-sm font-semibold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800">Batal</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: PENGATURAN PENYIMPANAN CLOUD ==================== -->
+  <div id="cloudModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-2xl w-full shadow-2xl overflow-hidden my-8">
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white">Database &amp; Penyimpanan Cloud</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Pilih tujuan penyimpanan otomatis untuk foto dan hasil export dokumen</p>
+        </div>
+        <button type="button" onclick="closeModal('cloudModal')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-5 max-h-[82vh] overflow-y-auto">
+        <!-- Tab Switcher -->
+        <div class="grid grid-cols-3 gap-2 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+          <button type="button" onclick="switchCloudTab('local')" id="tabBtn-local" class="cloud-tab-btn py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition">
+            Lokal (IndexedDB)
+          </button>
+          <button type="button" onclick="switchCloudTab('gdrive')" id="tabBtn-gdrive" class="cloud-tab-btn py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition">
+            Google Drive
+          </button>
+          <button type="button" onclick="switchCloudTab('nextcloud')" id="tabBtn-nextcloud" class="cloud-tab-btn py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition">
+            Nextcloud Lokal
+          </button>
+        </div>
+
+        <!-- PANEL 1: LOKAL -->
+        <div id="cloudPanel-local" class="cloud-panel space-y-3">
+          <div class="p-4 rounded-xl bg-blue-50/70 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900 text-sm text-blue-900 dark:text-blue-200 space-y-2">
+            <div class="font-bold flex items-center gap-2">
+              <i data-lucide="database" class="w-4 h-4 text-blue-600"></i>
+              <span>Penyimpanan Persisten Browser (IndexedDB) Aktif</span>
+            </div>
+            <p class="text-xs leading-relaxed opacity-90">
+              Semua foto dan keterangan disimpan secara otomatis dan aman di database lokal browser Anda (IndexedDB) sehingga tidak hilang saat halaman di-refresh. Anda juga dapat mengaktifkan sinkronisasi ke <strong>Google Drive</strong> atau <strong>Server Lokal Nextcloud</strong> pada tab di atas.
+            </p>
+          </div>
+          <div class="flex justify-end">
+            <button type="button" onclick="activateLocalOnlyMode()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-white hover:bg-slate-700">
+              Gunakan Mode Lokal Saja
+            </button>
+          </div>
+        </div>
+
+        <!-- PANEL 2: GOOGLE DRIVE -->
+        <div id="cloudPanel-gdrive" class="cloud-panel hidden space-y-4">
+          <div class="p-3.5 rounded-xl bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900 text-xs text-slate-700 dark:text-slate-200 space-y-1.5">
+            <p class="font-bold text-blue-900 dark:text-blue-200 flex items-center gap-1.5">
+              <i data-lucide="shield-check" class="w-4 h-4 text-blue-600"></i>
+              <span>Autentikasi Gmail Publik (Android &amp; PC)</span>
+            </p>
+            <p class="leading-relaxed">
+              Demi keamanan akun publik, Google Drive mewajibkan izin tiap pengguna melalui popup <strong>Login Akun Google (Gmail)</strong> bawaan Android/PC (scope <code>drive.file</code> — aplikasi hanya mengakses file yang dibuat oleh DocuWork).
+            </p>
+            <p class="text-[11px] text-slate-600 dark:text-slate-300">
+              <strong>Tips Tanpa Setup OAuth:</strong> Pengguna HP Android juga dapat langsung memakai tombol <strong>"Drive HP (Share)"</strong> saat export untuk menyimpan ke aplikasi Google Drive bawaan ponsel tanpa konfigurasi Client ID.
+            </p>
+          </div>
+
+          <!-- Kartu Status Akun Gmail Terhubung -->
+          <div id="gdriveUserProfileCard" class="hidden p-3.5 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <img id="gdriveUserAvatar" src="" alt="Avatar Gmail" class="w-10 h-10 rounded-full border border-emerald-300 object-cover hidden" />
+              <div id="gdriveUserInitial" class="w-10 h-10 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center text-sm shrink-0">G</div>
+              <div class="min-w-0">
+                <p id="gdriveUserName" class="text-sm font-bold text-slate-900 dark:text-white truncate">Akun Google Terhubung</p>
+                <p id="gdriveUserEmail" class="text-xs text-emerald-700 dark:text-emerald-300 truncate">user@gmail.com</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="signInWithGoogleGmail()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50">
+                Ganti Akun
+              </button>
+              <button type="button" onclick="signOutGoogleDrive()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-300 hover:bg-red-100">
+                Keluar
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">Google OAuth 2.0 Web Client ID <span class="font-normal lowercase text-slate-400">(untuk popup login Gmail)</span></label>
+              <input type="text" id="gdriveClientId" placeholder="1234567890-xxxx.apps.googleusercontent.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">Nama Folder Tujuan di Google Drive</label>
+              <input type="text" id="gdriveFolderName" value="Dokumentasi_Pekerjaan_DocuWork" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5 pt-1">
+            <button type="button" onclick="signInWithGoogleGmail()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm">
+              <i data-lucide="log-in" class="w-4 h-4"></i>
+              <span>Masuk dengan Akun Gmail (Android / PC)</span>
+            </button>
+            <button type="button" onclick="syncAllToCloud()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm">
+              <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+              <span>Sync Foto ke Drive</span>
+            </button>
+            <button type="button" onclick="saveGDriveConfigOnly()" class="px-4 py-2.5 rounded-xl text-sm font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800">
+              Simpan
+            </button>
+          </div>
+        </div>
+
+        <!-- PANEL 3: NEXTCLOUD WEBDAV -->
+        <div id="cloudPanel-nextcloud" class="cloud-panel hidden space-y-4">
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p class="font-semibold text-slate-800 dark:text-white">Koneksi Server Nextcloud (WebDAV API)</p>
+              <a href="https://nextcloud-ntb.blip.net.id/apps/files/files/26638?dir=/TS%20AREA%202026/DocuWork" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-indigo-600 dark:text-indigo-400 font-semibold hover:underline">
+                <span>Buka Folder Nextcloud</span>
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+              </a>
+            </div>
+            <p>Terhubung ke server <code>https://nextcloud-ntb.blip.net.id</code> pada direktori <code>/TS AREA 2026/DocuWork</code>.</p>
+            <p class="text-[11px] text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/70 rounded-lg px-2.5 py-1.5">
+              <strong>Info CORS Browser:</strong> Jika aplikasi dijalankan dari domain pratinjau/berbeda, browser dapat memblokir request WebDAV lintas domain kecuali server Nextcloud mengizinkan header CORS atau menggunakan Proxy CORS di bawah. Semua foto tetap aman tersimpan di database lokal &amp; dapat diunduh sebagai paket <code>.ZIP</code>.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">URL Server / Link Folder Nextcloud</label>
+              <input type="url" id="ncServerUrl" value="https://nextcloud-ntb.blip.net.id" placeholder="https://nextcloud-ntb.blip.net.id" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">Username Nextcloud</label>
+              <input type="text" id="ncUsername" value="blip_teknis" placeholder="blip_teknis" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">Password / App Password</label>
+              <input type="password" id="ncPassword" value="blipNTB2023" placeholder="••••••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">Folder Tujuan di Nextcloud</label>
+              <input type="text" id="ncFolderPath" value="/TS AREA 2026/DocuWork" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">CORS Proxy / Reverse Proxy URL <span class="font-normal lowercase text-slate-400">(opsional, kosongkan untuk koneksi langsung)</span></label>
+              <input type="url" id="ncCorsProxy" placeholder="Contoh: https://proxy-anda.domain.id/?url=" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer">
+                <input type="checkbox" id="ncAutoSync" checked class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500" />
+                <span>Otomatis coba unggah ke Nextcloud setiap kali foto ditambahkan</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5 pt-1">
+            <button type="button" id="testNcBtn" onclick="testAndSaveNextcloud()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm">
+              <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+              <span>Tes Koneksi &amp; Simpan</span>
+            </button>
+            <button type="button" onclick="syncAllToCloud()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm">
+              <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+              <span>Sync Upload ke Nextcloud</span>
+            </button>
+            <button type="button" onclick="downloadBackupBundle()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-800 hover:bg-slate-700 dark:bg-slate-700 dark:hover:bg-slate-600 text-white shadow-sm">
+              <i data-lucide="archive" class="w-4 h-4"></i>
+              <span>Unduh Paket .ZIP</span>
+            </button>
+            <button type="button" onclick="saveNextcloudConfigOnly()" class="px-4 py-2.5 rounded-xl text-sm font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800">
+              Simpan
+            </button>
+          </div>
+        </div>
+
+        <!-- PROGRESS BAR SINKRONISASI CLOUD -->
+        <div id="cloudSyncProgressBox" class="hidden p-4 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-2">
+          <div class="flex items-center justify-between text-xs font-semibold">
+            <span id="cloudSyncProgressLabel" class="text-slate-700 dark:text-slate-200">Menyinkronkan item...</span>
+            <span id="cloudSyncProgressPct" class="text-blue-600 dark:text-blue-400">0%</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+            <div id="cloudSyncProgressBar" class="h-full bg-blue-600 transition-all duration-300 rounded-full" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: EXPORT KE DOCX ==================== -->
+  <div id="exportModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-2xl w-full shadow-2xl overflow-hidden my-8">
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white">Konfigurasi &amp; Export Laporan (.DOCX)</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Atur kop laporan, format tabel, ukuran kertas, atau export langsung ke Cloud Drive</p>
+        </div>
+        <button type="button" onclick="closeModal('exportModal')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form onsubmit="handleExportDocx(event)" class="p-6 space-y-5 max-h-[82vh] overflow-y-auto">
+        <!-- Informasi Header Dokumen -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">Judul Utama Laporan <span class="font-normal lowercase text-slate-400">(opsional)</span></label>
+            <input type="text" id="expDocTitle" value="" placeholder="Kosongkan jika tidak memerlukan judul utama di atas halaman" oninput="syncExportConfigFromForm()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-semibold outline-none focus:ring-2 focus:ring-orange-500" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">Subjudul / Nama Instansi <span class="font-normal lowercase text-slate-400">(opsional)</span></label>
+            <input type="text" id="expSubtitle" placeholder="Kosongkan jika tidak diperlukan" oninput="syncExportConfigFromForm()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-orange-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">Nama Penyusun / PIC <span class="font-normal lowercase text-slate-400">(opsional)</span></label>
+            <input type="text" id="expPicName" placeholder="Contoh: Tim Teknis Area NTB" oninput="syncExportConfigFromForm()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-orange-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">Nama Site / Lokasi Utama</label>
+            <input type="text" id="expPeriodLoc" placeholder="Contoh: Nama Site" oninput="syncExportConfigFromForm()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-orange-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">Ukuran Kertas Dokumen</label>
+            <select id="expPaperSize" onchange="syncExportConfigFromForm()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-orange-500">
+              <option value="A4">Kertas A4 (210 mm x 297 mm)</option>
+              <option value="F4">Kertas F4 / Folio (215 mm x 330 mm)</option>
+            </select>
+          </div>
+          <div class="flex flex-col justify-center gap-2 pt-1">
+            <label class="inline-flex items-center gap-2.5 cursor-pointer text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200">
+              <input type="checkbox" id="expShowTimestamp" onchange="syncExportConfigFromForm()" class="w-4 h-4 rounded text-orange-600 focus:ring-orange-500" />
+              <span>Sertakan Waktu Realtime di Baris Keterangan</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 3 Pilihan Format Layout Tabel DOCX -->
+        <div class="space-y-2.5">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">Pilih Format Layout Tabel DOCX</label>
+
+          <!-- Opsi 1 (Default sesuai contoh gambar) -->
+          <label class="flex items-start gap-3.5 p-3.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 hover:border-orange-400 dark:hover:border-orange-500 cursor-pointer transition has-[:checked]:border-orange-500 has-[:checked]:bg-orange-50/60 dark:has-[:checked]:bg-orange-950/30">
+            <input type="radio" name="docxLayoutOption" value="gridSplitRow" checked onchange="syncExportConfigFromForm()" class="mt-1 w-4 h-4 text-orange-600 focus:ring-orange-500" />
+            <div class="flex-1">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-bold text-slate-900 dark:text-white">Opsi 1 — Grid 2 Kolom (Baris Foto &amp; Baris Keterangan Terpisah)</span>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-orange-100 dark:bg-orange-900/60 text-orange-700 dark:text-orange-300">Utama</span>
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Data kegiatan di luar tabel (atas kiri), Nama Site di atas tengah tabel, 2 foto berdampingan pada baris atas, dan baris keterangan terpisah di bawahnya.</p>
+            </div>
+          </label>
+
+          <!-- Opsi 2 -->
+          <label class="flex items-start gap-3.5 p-3.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 hover:border-orange-400 dark:hover:border-orange-500 cursor-pointer transition has-[:checked]:border-orange-500 has-[:checked]:bg-orange-50/60 dark:has-[:checked]:bg-orange-950/30">
+            <input type="radio" name="docxLayoutOption" value="split2col" onchange="syncExportConfigFromForm()" class="mt-1 w-4 h-4 text-orange-600 focus:ring-orange-500" />
+            <div class="flex-1">
+              <span class="text-sm font-bold text-slate-900 dark:text-white">Opsi 2 — Tabel 2 Kolom (Foto Kiri | Keterangan Kanan)</span>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Kolom kiri berisi foto dokumentasi dan kolom kanan berisi keterangan foto secara bersih tanpa teks otomatis.</p>
+            </div>
+          </label>
+
+          <!-- Opsi 3 -->
+          <label class="flex items-start gap-3.5 p-3.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 hover:border-orange-400 dark:hover:border-orange-500 cursor-pointer transition has-[:checked]:border-orange-500 has-[:checked]:bg-orange-50/60 dark:has-[:checked]:bg-orange-950/30">
+            <input type="radio" name="docxLayoutOption" value="chronological" onchange="syncExportConfigFromForm()" class="mt-1 w-4 h-4 text-orange-600 focus:ring-orange-500" />
+            <div class="flex-1">
+              <span class="text-sm font-bold text-slate-900 dark:text-white">Opsi 3 — Tabel Log 3 Kolom (No | Foto | Keterangan)</span>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Setiap baris menampilkan nomor urut, foto dokumentasi, dan kolom keterangan foto secara terpisah.</p>
+            </div>
+          </label>
+        </div>
+
+        <!-- Banner Hasil Export ke Cloud Drive -->
+        <div id="docxCloudResultBanner" class="hidden p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="text-xs text-emerald-900 dark:text-emerald-200">
+            <p id="docxCloudResultTitle" class="font-bold">File .DOCX berhasil disimpan ke Cloud Drive!</p>
+            <p id="docxCloudResultSub" class="opacity-85 mt-0.5"></p>
+          </div>
+          <a id="docxCloudResultLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shrink-0">
+            <span>Buka di Cloud Drive</span>
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+          </a>
+        </div>
+
+        <!-- Opsi Export Langsung ke Cloud Drive -->
+        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">Export Hasil Output (.DOCX) ke Cloud Drive</span>
+            <span id="exportGmailStatusHint" class="text-[11px] font-medium text-blue-600 dark:text-blue-400">Gmail / Nextcloud</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <button type="button" id="exportGdriveDocxBtn" onclick="exportDocxToGoogleDrive()" class="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition">
+              <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+              <span>Google Drive (Gmail)</span>
+            </button>
+            <button type="button" id="exportNextcloudDocxBtn" onclick="exportDocxToNextcloud()" class="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
+              <i data-lucide="server" class="w-4 h-4"></i>
+              <span>Nextcloud Server</span>
+            </button>
+            <button type="button" id="shareDriveDocxBtn" onclick="shareDocxToNativeDrive()" class="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition" title="Simpan ke aplikasi Google Drive bawaan HP Android / PC tanpa setup OAuth">
+              <i data-lucide="share-2" class="w-4 h-4"></i>
+              <span>Drive HP (Share)</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="pt-2 flex flex-wrap items-center justify-between gap-2.5 border-t border-slate-200 dark:border-slate-800">
+          <button type="button" onclick="closeModal('exportModal'); openPreviewOutputModal();" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold border border-blue-300 dark:border-blue-700 bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/60">
+            <i data-lucide="eye" class="w-4 h-4"></i>
+            <span>Preview Output Dulu</span>
+          </button>
+          <div class="flex items-center gap-2.5">
+            <button type="button" onclick="closeModal('exportModal')" class="px-4 py-2.5 rounded-xl text-sm font-semibold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800">Batal</button>
+            <button type="submit" id="generateDocxBtn" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-orange-500 hover:bg-orange-600 text-white shadow-md shadow-orange-500/20">
+              <i data-lucide="file-down" class="w-4 h-4"></i>
+              <span>Download .DOCX</span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: LIGHTBOX PREVIEW FOTO ==================== -->
+  <div id="lightboxModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/90 backdrop-blur-md p-4">
+    <div class="max-w-4xl w-full flex flex-col items-center gap-4">
+      <div class="w-full flex items-center justify-between text-white">
+        <div class="text-sm font-medium text-slate-300" id="lightboxMeta"></div>
+        <button type="button" onclick="closeModal('lightboxModal')" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <img id="lightboxImg" src="" alt="Preview Foto" class="max-h-[75vh] w-auto rounded-2xl shadow-2xl border border-white/10 object-contain" />
+      <p id="lightboxCaption" class="text-center text-sm sm:text-base text-white font-medium max-w-2xl"></p>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 5: KONFIRMASI HAPUS ==================== -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center gap-3 text-red-600 dark:text-red-400">
+        <div class="w-10 h-10 rounded-xl bg-red-100 dark:bg-red-950 flex items-center justify-center">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <h3 id="confirmModalTitle" class="text-base font-bold text-slate-900 dark:text-white">Konfirmasi Hapus</h3>
+      </div>
+      <p id="confirmModalMessage" class="text-sm text-slate-600 dark:text-slate-300">Apakah Anda yakin ingin menghapus item ini?</p>
+      <div class="flex items-center justify-end gap-2.5 pt-2">
+        <button type="button" onclick="closeModal('confirmModal')" class="px-4 py-2 rounded-xl text-sm font-semibold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800">Batal</button>
+        <button type="button" id="confirmModalOkBtn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-red-600 hover:bg-red-700 text-white">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 6: INTERACTIVE DOCUMENT PREVIEW OUTPUT ==================== -->
+  <div id="previewOutputModal" class="fixed inset-0 z-50 hidden flex-col bg-slate-950/95 backdrop-blur-md">
+    <!-- Toolbar Interaktif Atas -->
+    <div class="bg-slate-900 border-b border-slate-800 px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 shrink-0 shadow-lg">
+      <!-- Kiri: Judul & Pengalih Format Tabel -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div class="flex items-center gap-2 text-white pr-2 border-r border-slate-700">
+          <i data-lucide="file-text" class="w-5 h-5 text-blue-400"></i>
+          <span class="font-bold text-sm">Preview Output Dokumen</span>
+        </div>
+
+        <!-- Pengalih Format Tabel Live -->
+        <div class="inline-flex rounded-xl bg-slate-800 p-1 border border-slate-700">
+          <button type="button" onclick="updatePreviewSetting('layout', 'gridSplitRow')" id="prevFmt-gridSplitRow" class="prev-fmt-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition">
+            Grid 2 Kolom
+          </button>
+          <button type="button" onclick="updatePreviewSetting('layout', 'split2col')" id="prevFmt-split2col" class="prev-fmt-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition">
+            Foto | Keterangan
+          </button>
+          <button type="button" onclick="updatePreviewSetting('layout', 'chronological')" id="prevFmt-chronological" class="prev-fmt-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition">
+            Log Baris
+          </button>
+        </div>
+
+        <!-- Pengalih Ukuran Kertas -->
+        <select id="prevPaperSelect" onchange="updatePreviewSetting('paperSize', this.value)" class="px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200 outline-none focus:ring-2 focus:ring-blue-500">
+          <option value="A4">Kertas A4 (210×297mm)</option>
+          <option value="F4">Kertas F4 (215×330mm)</option>
+        </select>
+
+        <!-- Toggle Timestamp -->
+        <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-medium text-slate-200 cursor-pointer select-none">
+          <input type="checkbox" id="prevToggleTimestamp" onchange="updatePreviewSetting('showTimestamp', this.checked)" class="rounded text-blue-500" />
+          <span>Waktu Realtime</span>
+        </label>
+      </div>
+
+      <!-- Kanan: Kontrol Zoom, Cetak PDF, Google Drive, Download DOCX & Tutup -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Kontrol Zoom -->
+        <div class="inline-flex items-center gap-1 bg-slate-800 border border-slate-700 rounded-xl px-2 py-1 text-xs text-slate-200">
+          <i data-lucide="zoom-in" class="w-3.5 h-3.5 text-slate-400"></i>
+          <select id="prevZoomSelect" onchange="applyPreviewZoom(this.value)" class="bg-transparent font-semibold text-xs outline-none cursor-pointer">
+            <option value="fit" class="bg-slate-900">Fit Layar</option>
+            <option value="0.5" class="bg-slate-900">50%</option>
+            <option value="0.75" class="bg-slate-900">75%</option>
+            <option value="1" class="bg-slate-900">100%</option>
+            <option value="1.25" class="bg-slate-900">125%</option>
+          </select>
+        </div>
+
+        <!-- Edit Info Kop -->
+        <button type="button" onclick="closeModal('previewOutputModal'); openExportModal();" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          <i data-lucide="settings-2" class="w-3.5 h-3.5"></i>
+          <span class="hidden md:inline">Edit Kop</span>
+        </button>
+
+        <!-- Cetak / Save PDF -->
+        <button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white transition">
+          <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+          <span>Cetak / PDF</span>
+        </button>
+
+        <!-- Simpan DOCX ke Google Drive (Gmail) -->
+        <button type="button" id="previewGdriveDocxBtn" onclick="exportDocxToGoogleDrive()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-600/25 transition">
+          <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+          <span>Simpan ke Google Drive</span>
+        </button>
+
+        <!-- Download DOCX Langsung -->
+        <button type="button" id="previewDownloadDocxBtn" onclick="executeDocxExport()" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl text-xs font-bold bg-orange-500 hover:bg-orange-600 text-white shadow-md shadow-orange-500/25 transition">
+          <i data-lucide="file-down" class="w-4 h-4"></i>
+          <span>Download .DOCX</span>
+        </button>
+
+        <!-- Tutup Modal -->
+        <button type="button" onclick="closeModal('previewOutputModal')" class="p-1.5 rounded-xl bg-slate-800 hover:bg-red-600 text-slate-300 hover:text-white transition" title="Tutup Preview">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Workspace Area Lembaran Kertas -->
+    <div id="previewWorkspaceScroll" class="flex-1 overflow-auto p-4 sm:p-8 flex justify-center items-start bg-slate-900/90">
+      <div id="previewZoomWrapper" class="origin-top transition-transform duration-200">
+        <!-- Lembaran Kertas Putih Simulasi Dokumen -->
+        <div id="printPaperArea" class="bg-white text-slate-900 shadow-2xl mx-auto transition-all duration-200" style="width: 210mm; min-height: 297mm; padding: 18mm 18mm 20mm 18mm; font-family: Calibri, 'Inter', sans-serif;">
+          <!-- Konten preview dirender dinamis oleh renderDocumentPreview() -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+  <script>
+    /**
+     * ============================================================================
+     * 1. KONFIGURASI STATE & INDEXEDDB PERSISTENCE
+     * ============================================================================
+     */
+    const DB_NAME = 'DocuWorkDB';
+    const DB_VERSION = 1;
+    let db = null;
+    let ncSessionState = {
+      folderEnsured: false,
+      corsBlocked: false
+    };
+
+    // State utama aplikasi dengan konfigurasi Nextcloud pre-configured
+    let appState = {
+      activities: [],
+      exportConfig: {
+        docTitle: '',
+        subtitle: '',
+        picName: '',
+        periodLoc: '',
+        paperSize: 'A4',
+        layout: 'gridSplitRow',
+        showTimestamp: false
+      },
+      storageConfig: {
+        provider: 'nextcloud',
+        gdrive: {
+          clientId: '',
+          folderName: 'Dokumentasi_Pekerjaan_DocuWork',
+          accessToken: '',
+          tokenExpiresAt: 0,
+          folderId: '',
+          userEmail: '',
+          userName: '',
+          userPicture: ''
+        },
+        nextcloud: {
+          serverUrl: 'https://nextcloud-ntb.blip.net.id',
+          username: 'blip_teknis',
+          password: 'blipNTB2023',
+          folderPath: '/TS AREA 2026/DocuWork',
+          corsProxy: '',
+          autoSync: true,
+          connected: true
+        }
+      },
+      retakeTarget: null
+    };
+
+    function initIndexedDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) {
+          reject(new Error('Browser tidak mendukung IndexedDB'));
+          return;
+        }
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+        request.onupgradeneeded = (event) => {
+          const database = event.target.result;
+          if (!database.objectStoreNames.contains('activities')) {
+            database.createObjectStore('activities', { keyPath: 'id' });
+          }
+        };
+        request.onsuccess = (event) => {
+          db = event.target.result;
+          resolve(db);
+        };
+        request.onerror = (event) => {
+          reject(event.target.error);
+        };
+      });
+    }
+
+    function saveActivityToDB(activity) {
+      return new Promise((resolve) => {
+        if (!db) {
+          resolve();
+          return;
+        }
+        try {
+          const tx = db.transaction(['activities'], 'readwrite');
+          const store = tx.objectStore('activities');
+          store.put(activity);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        } catch (err) {
+          console.warn('Gagal menyimpan ke IndexedDB:', err);
+          resolve();
+        }
+      });
+    }
+
+    function deleteActivityFromDB(activityId) {
+      return new Promise((resolve) => {
+        if (!db) {
+          resolve();
+          return;
+        }
+        try {
+          const tx = db.transaction(['activities'], 'readwrite');
+          const store = tx.objectStore('activities');
+          store.delete(activityId);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        } catch (err) {
+          resolve();
+        }
+      });
+    }
+
+    function clearAllActivitiesFromDB() {
+      return new Promise((resolve) => {
+        if (!db) {
+          resolve();
+          return;
+        }
+        try {
+          const tx = db.transaction(['activities'], 'readwrite');
+          const store = tx.objectStore('activities');
+          store.clear();
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        } catch (err) {
+          resolve();
+        }
+      });
+    }
+
+    function getAllActivitiesFromDB() {
+      return new Promise((resolve) => {
+        if (!db) {
+          resolve([]);
+          return;
+        }
+        try {
+          const tx = db.transaction(['activities'], 'readonly');
+          const store = tx.objectStore('activities');
+          const req = store.getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => resolve([]);
+        } catch (err) {
+          resolve([]);
+        }
+      });
+    }
+
+    function saveStorageConfigToLocal() {
+      try {
+        localStorage.setItem('docuwork_storage_config_v2', JSON.stringify(appState.storageConfig));
+      } catch (_) {}
+      updateStorageStatusBadge();
+    }
+
+    function loadStorageConfigFromLocal() {
+      try {
+        const raw = localStorage.getItem('docuwork_storage_config_v2');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            appState.storageConfig.provider = parsed.provider || appState.storageConfig.provider;
+            if (parsed.gdrive) {
+              appState.storageConfig.gdrive = { ...appState.storageConfig.gdrive, ...parsed.gdrive };
+            }
+            if (parsed.nextcloud) {
+              appState.storageConfig.nextcloud = { ...appState.storageConfig.nextcloud, ...parsed.nextcloud };
+            }
+          }
+        }
+      } catch (_) {}
+
+      if (document.getElementById('gdriveClientId')) {
+        document.getElementById('gdriveClientId').value = appState.storageConfig.gdrive.clientId || '';
+        document.getElementById('gdriveFolderName').value = appState.storageConfig.gdrive.folderName || 'Dokumentasi_Pekerjaan_DocuWork';
+        document.getElementById('ncServerUrl').value = appState.storageConfig.nextcloud.serverUrl || 'https://nextcloud-ntb.blip.net.id';
+        document.getElementById('ncUsername').value = appState.storageConfig.nextcloud.username || 'blip_teknis';
+        document.getElementById('ncPassword').value = appState.storageConfig.nextcloud.password || 'blipNTB2023';
+        document.getElementById('ncFolderPath').value = appState.storageConfig.nextcloud.folderPath || '/TS AREA 2026/DocuWork';
+        document.getElementById('ncCorsProxy').value = appState.storageConfig.nextcloud.corsProxy || '';
+        document.getElementById('ncAutoSync').checked = appState.storageConfig.nextcloud.autoSync !== false;
+      }
+      renderGDriveProfileUI();
+    }
+
+    function createDefaultActivity() {
+      return {
+        id: 'act_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        title: '',
+        location: '',
+        pic: '',
+        startTime: '',
+        endTime: '',
+        description: '',
+        createdAt: new Date().toISOString(),
+        photos: []
+      };
+    }
+
+    async function loadInitialData() {
+      loadStorageConfigFromLocal();
+      const savedActivities = await getAllActivitiesFromDB();
+      if (savedActivities && savedActivities.length > 0) {
+        savedActivities.sort((a, b) => new Date(a.createdAt || 0) - new Date(b.createdAt || 0));
+        appState.activities = savedActivities;
+      } else {
+        const initialAct = createDefaultActivity();
+        appState.activities = [initialAct];
+        await saveActivityToDB(initialAct);
+      }
+      renderActivities();
+    }
+
+    /**
+     * ============================================================================
+     * 2. TEMA GELAP/TERANG & JAM REALTIME INDONESIA
+     * ============================================================================
+     */
+    function initTheme() {
+      const savedTheme = localStorage.getItem('docuwork_theme');
+      if (savedTheme === 'dark' || (!savedTheme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    }
+
+    function toggleDarkMode() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('docuwork_theme', isDark ? 'dark' : 'light');
+    }
+
+    function formatRealtimeIndonesia(dateObj) {
+      const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      const d = dateObj || new Date();
+      const dayName = days[d.getDay()];
+      const dayNum = String(d.getDate()).padStart(2, '0');
+      const monthName = months[d.getMonth()];
+      const year = d.getFullYear();
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      const ss = String(d.getSeconds()).padStart(2, '0');
+      return `${dayName}, ${dayNum} ${monthName} ${year} • ${hh}:${mm}:${ss} WITA`;
+    }
+
+    function startLiveClock() {
+      const update = () => {
+        const el = document.getElementById('liveClockDisplay');
+        if (el) {
+          el.textContent = formatRealtimeIndonesia(new Date());
+        }
+      };
+      update();
+      setInterval(update, 1000);
+    }
+
+    /**
+     * ============================================================================
+     * 3. KONTROL MODAL, TAB & NOTIFIKASI TOAST
+     * ============================================================================
+     */
+    function openModal(modalId) {
+      const el = document.getElementById(modalId);
+      if (!el) return;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      if (modalId === 'cloudModal') {
+        switchCloudTab(appState.storageConfig.provider || 'nextcloud');
+      }
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function closeModal(modalId) {
+      const el = document.getElementById(modalId);
+      if (!el) return;
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function switchCloudTab(tabName) {
+      ['local', 'gdrive', 'nextcloud'].forEach((t) => {
+        const btn = document.getElementById(`tabBtn-${t}`);
+        const panel = document.getElementById(`cloudPanel-${t}`);
+        if (!btn || !panel) return;
+        if (t === tabName) {
+          btn.classList.add('bg-white', 'dark:bg-slate-900', 'text-blue-600', 'dark:text-blue-400', 'shadow-sm');
+          btn.classList.remove('text-slate-600', 'dark:text-slate-300');
+          panel.classList.remove('hidden');
+        } else {
+          btn.classList.remove('bg-white', 'dark:bg-slate-900', 'text-blue-600', 'dark:text-blue-400', 'shadow-sm');
+          btn.classList.add('text-slate-600', 'dark:text-slate-300');
+          panel.classList.add('hidden');
+        }
+      });
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+
+      const colors = {
+        success: 'bg-emerald-600 text-white border-emerald-500',
+        error: 'bg-red-600 text-white border-red-500',
+        warning: 'bg-amber-500 text-slate-950 border-amber-400',
+        info: 'bg-slate-900 text-white border-slate-700 dark:bg-slate-800'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs sm:text-sm font-semibold flex items-start justify-between gap-3 transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.innerHTML = `
+        <span class="leading-snug">${escapeHtml(message)}</span>
+        <button type="button" onclick="this.parentElement.remove()" class="opacity-75 hover:opacity-100 text-xs font-bold shrink-0">✕</button>
+      `;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 4500);
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirmModalTitle').textContent = title;
+      document.getElementById('confirmModalMessage').textContent = message;
+      const okBtn = document.getElementById('confirmModalOkBtn');
+      const freshBtn = okBtn.cloneNode(true);
+      okBtn.parentNode.replaceChild(freshBtn, okBtn);
+      freshBtn.addEventListener('click', async () => {
+        closeModal('confirmModal');
+        await onConfirm();
+      });
+      openModal('confirmModal');
+    }
+
+    function confirmResetAllData() {
+      openConfirmModal(
+        'Reset Semua Data Lokal',
+        'Semua sesi dan foto yang tersimpan di browser ini akan dihapus. Lanjutkan?',
+        async () => {
+          await clearAllActivitiesFromDB();
+          const fresh = createDefaultActivity();
+          appState.activities = [fresh];
+          await saveActivityToDB(fresh);
+          renderActivities();
+          showToast('Seluruh data lokal berhasil direset.', 'info');
+        }
+      );
+    }
+
+    /**
+     * ============================================================================
+     * 4. MANAJEMEN SESI KEGIATAN (JUDUL MANUAL / OPSIONAL)
+     * ============================================================================
+     */
+    function openNewActivityModal() {
+      document.getElementById('activityModalTitle').textContent = 'Tambah Sesi Kegiatan Baru';
+      document.getElementById('editActivityId').value = '';
+      document.getElementById('actTitleInput').value = '';
+      document.getElementById('actLocationInput').value = '';
+      document.getElementById('actPicInput').value = '';
+      document.getElementById('actStartTimeInput').value = '';
+      document.getElementById('actEndTimeInput').value = '';
+      document.getElementById('actDescInput').value = '';
+      openModal('activityModal');
+    }
+
+    function openEditActivityModal(actId) {
+      const act = appState.activities.find((a) => a.id === actId);
+      if (!act) return;
+      document.getElementById('activityModalTitle').textContent = 'Edit Informasi Kegiatan';
+      document.getElementById('editActivityId').value = act.id;
+      document.getElementById('actTitleInput').value = act.title || '';
+      document.getElementById('actLocationInput').value = act.location || '';
+      document.getElementById('actPicInput').value = act.pic || '';
+      document.getElementById('actStartTimeInput').value = act.startTime || '';
+      document.getElementById('actEndTimeInput').value = act.endTime || '';
+      document.getElementById('actDescInput').value = act.description || '';
+      openModal('activityModal');
+    }
+
+    async function saveActivityForm(event) {
+      event.preventDefault();
+      const editId = document.getElementById('editActivityId').value;
+      const title = document.getElementById('actTitleInput').value.trim();
+      const location = document.getElementById('actLocationInput').value.trim();
+      const pic = document.getElementById('actPicInput').value.trim();
+      const startTime = document.getElementById('actStartTimeInput').value;
+      const endTime = document.getElementById('actEndTimeInput').value;
+      const description = document.getElementById('actDescInput').value.trim();
+
+      if (editId) {
+        const act = appState.activities.find((a) => a.id === editId);
+        if (act) {
+          act.title = title;
+          act.location = location;
+          act.pic = pic;
+          act.startTime = startTime;
+          act.endTime = endTime;
+          act.description = description;
+          await saveActivityToDB(act);
+          showToast('Informasi kegiatan diperbarui.', 'success');
+        }
+      } else {
+        const newAct = {
+          id: 'act_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          title,
+          location,
+          pic,
+          startTime,
+          endTime,
+          description,
+          createdAt: new Date().toISOString(),
+          photos: []
+        };
+        appState.activities.push(newAct);
+        await saveActivityToDB(newAct);
+        showToast('Sesi baru ditambahkan.', 'success');
+      }
+
+      closeModal('activityModal');
+      renderActivities();
+    }
+
+    function confirmDeleteActivity(actId) {
+      openConfirmModal(
+        'Hapus Sesi Kegiatan',
+        'Apakah Anda yakin ingin menghapus sesi ini beserta seluruh foto di dalamnya?',
+        async () => {
+          appState.activities = appState.activities.filter((a) => a.id !== actId);
+          await deleteActivityFromDB(actId);
+          if (appState.activities.length === 0) {
+            const fresh = createDefaultActivity();
+            appState.activities = [fresh];
+            await saveActivityToDB(fresh);
+          }
+          renderActivities();
+          showToast('Sesi kegiatan dihapus.', 'info');
+        }
+      );
+    }
+
+    /**
+     * ============================================================================
+     * 5. UPLOAD, KOMPRESI GAMBAR, CAPTION, URUTAN & RETAKE FOTO
+     * ============================================================================
+     */
+    function handleDragOver(event, el) {
+      event.preventDefault();
+      el.classList.add('border-blue-500', 'bg-blue-50/70', 'dark:bg-blue-950/30');
+    }
+
+    function handleDragLeave(event, el) {
+      event.preventDefault();
+      el.classList.remove('border-blue-500', 'bg-blue-50/70', 'dark:bg-blue-950/30');
+    }
+
+    async function handleDropFiles(event, actId) {
+      event.preventDefault();
+      if (event.currentTarget) {
+        event.currentTarget.classList.remove('border-blue-500', 'bg-blue-50/70', 'dark:bg-blue-950/30');
+      }
+      const files = Array.from(event.dataTransfer.files || []).filter((f) => f.type.startsWith('image/'));
+      if (files.length === 0) {
+        showToast('Harap pilih file gambar (JPG, PNG, WEBP).', 'warning');
+        return;
+      }
+      await processUploadedFiles(files, actId);
+    }
+
+    async function handleFileSelect(event, actId) {
+      const files = Array.from(event.target.files || []).filter((f) => f.type.startsWith('image/'));
+      event.target.value = '';
+      if (files.length === 0) return;
+      await processUploadedFiles(files, actId);
+    }
+
+    function compressImageFile(file, maxWidth = 1280, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            let width = img.width;
+            let height = img.height;
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            resolve({ dataUrl, width, height });
+          };
+          img.onerror = () => reject(new Error('Gagal membaca gambar'));
+          img.src = e.target.result;
+        };
+        reader.onerror = () => reject(new Error('Gagal membaca file'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function processUploadedFiles(files, actId) {
+      const act = appState.activities.find((a) => a.id === actId);
+      if (!act) return;
+
+      showToast(`Memproses ${files.length} foto...`, 'info');
+      const provider = appState.storageConfig.provider;
+      const shouldAutoSyncNextcloud = provider === 'nextcloud' && appState.storageConfig.nextcloud.autoSync !== false;
+      const shouldAutoSyncGDrive = provider === 'gdrive' && Boolean(appState.storageConfig.gdrive.accessToken);
+
+      let syncedNow = 0;
+
+      for (const file of files) {
+        try {
+          const compressed = await compressImageFile(file, 1280, 0.82);
+          const now = new Date();
+          const safeBase = sanitizeFileName(file.name.replace(/\.[^/.]+$/, '') || 'foto');
+          const photoObj = {
+            id: 'pho_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+            fileName: `${safeBase}_${now.getTime()}.jpg`,
+            dataUrl: compressed.dataUrl,
+            width: compressed.width,
+            height: compressed.height,
+            caption: '',
+            timestampIso: now.toISOString(),
+            timestampFormatted: formatRealtimeIndonesia(now),
+            syncStatus: 'local',
+            remotePath: ''
+          };
+
+          act.photos.push(photoObj);
+          await saveActivityToDB(act);
+          renderActivities();
+
+          if (shouldAutoSyncNextcloud || shouldAutoSyncGDrive) {
+            const res = await syncSinglePhotoToCloud(act, photoObj);
+            if (res.ok) syncedNow++;
+            await saveActivityToDB(act);
+          }
+        } catch (err) {
+          console.warn('Gagal memproses foto:', err);
+        }
+      }
+
+      if (syncedNow > 0) {
+        await uploadMetadataIndexToCloud();
+        showToast(`${files.length} foto tersimpan & ${syncedNow} foto terunggah ke Cloud!`, 'success');
+      } else {
+        showToast(`${files.length} foto berhasil ditambahkan ke penyimpanan lokal.`, 'success');
+      }
+      renderActivities();
+    }
+
+    async function updatePhotoCaption(actId, photoId, newCaption) {
+      const act = appState.activities.find((a) => a.id === actId);
+      if (!act) return;
+      const photo = act.photos.find((p) => p.id === photoId);
+      if (!photo) return;
+      photo.caption = newCaption;
+      await saveActivityToDB(act);
+    }
+
+    async function updatePhotoTimestamp(actId, photoId, newTs) {
+      const act = appState.activities.find((a) => a.id === actId);
+      if (!act) return;
+      const photo = act.photos.find((p) => p.id === photoId);
+      if (!photo) return;
+      photo.timestampFormatted = newTs;
+      await saveActivityToDB(act);
+    }
+
+    async function movePhotoOrder(actId, index, direction) {
+      const act = appState.activities.find((a) => a.id === actId);
+      if (!act) return;
+      const targetIndex = index + direction;
+      if (targetIndex < 0 || targetIndex >= act.photos.length) return;
+      const temp = act.photos[index];
+      act.photos[index] = act.photos[targetIndex];
+      act.photos[targetIndex] = temp;
+      await saveActivityToDB(act);
+      renderActivities();
+    }
+
+    function triggerRetakePhoto(actId, photoId) {
+      appState.retakeTarget = { actId, photoId };
+      const input = document.getElementById('retakeFileInput');
+      if (input) input.click();
+    }
+
+    async function handleRetakeFileChange(event) {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = '';
+      if (!file || !appState.retakeTarget) return;
+
+      const { actId, photoId } = appState.retakeTarget;
+      appState.retakeTarget = null;
+
+      const act = appState.activities.find((a) => a.id === actId);
+      if (!act) return;
+      const photo = act.photos.find((p) => p.id === photoId);
+      if (!photo) return;
+
+      try {
+        const compressed = await compressImageFile(file, 1280, 0.82);
+        const now = new Date();
+        photo.dataUrl = compressed.dataUrl;
+        photo.width = compressed.width;
+        photo.height = compressed.height;
+        photo.timestampIso = now.toISOString();
+        photo.timestampFormatted = formatRealtimeIndonesia(now);
+        photo.syncStatus = 'local';
+        await saveActivityToDB(act);
+        renderActivities();
+        showToast('Foto berhasil diganti dengan waktu realtime baru.', 'success');
+      } catch (err) {
+        showToast('Gagal mengganti foto: ' + err.message, 'error');
+      }
+    }
+
+    function confirmDeletePhoto(actId, photoId) {
+      openConfirmModal(
+        'Hapus Foto Dokumentasi',
+        'Apakah Anda yakin ingin menghapus foto ini?',
+        async () => {
+          const act = appState.activities.find((a) => a.id === actId);
+          if (!act) return;
+          act.photos = act.photos.filter((p) => p.id !== photoId);
+          await saveActivityToDB(act);
+          renderActivities();
+          showToast('Foto dihapus.', 'info');
+        }
+      );
+    }
+
+    function openLightbox(photoId) {
+      for (const act of appState.activities) {
+        const photo = act.photos.find((p) => p.id === photoId);
+        if (photo) {
+          document.getElementById('lightboxImg').src = photo.dataUrl;
+          document.getElementById('lightboxMeta').textContent = `${act.location ? act.location + ' • ' : ''}${photo.timestampFormatted}`;
+          document.getElementById('lightboxCaption').textContent = photo.caption || '';
+          openModal('lightboxModal');
+          return;
+        }
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 6. INTEGRASI GOOGLE DRIVE (GMAIL AUTH) & NEXTCLOUD WEBDAV
+     * ============================================================================
+     */
+    function updateStorageStatusBadge() {
+      const badge = document.getElementById('storageStatusBadge');
+      const text = document.getElementById('storageStatusText');
+      const hint = document.getElementById('exportGmailStatusHint');
+      if (!badge || !text) return;
+
+      const provider = appState.storageConfig.provider;
+      const gEmail = appState.storageConfig.gdrive.userEmail;
+      if (provider === 'gdrive') {
+        text.textContent = gEmail ? `Drive: ${gEmail}` : 'Google Drive Aktif';
+      } else if (provider === 'nextcloud') {
+        text.textContent = gEmail ? `Nextcloud + ${gEmail}` : 'Nextcloud Aktif';
+      } else {
+        text.textContent = gEmail ? `Lokal + ${gEmail}` : 'Lokal IndexedDB';
+      }
+
+      if (hint) {
+        hint.textContent = gEmail ? `Gmail aktif: ${gEmail}` : 'Login Gmail langsung saat export';
+      }
+    }
+
+    function renderGDriveProfileUI() {
+      const card = document.getElementById('gdriveUserProfileCard');
+      if (!card) return;
+      const { accessToken, tokenExpiresAt, userEmail, userName, userPicture } = appState.storageConfig.gdrive;
+      const isValid = Boolean(accessToken) && (!tokenExpiresAt || Date.now() < tokenExpiresAt);
+
+      if (isValid && userEmail) {
+        card.classList.remove('hidden');
+        document.getElementById('gdriveUserName').textContent = userName || 'Pengguna Google';
+        document.getElementById('gdriveUserEmail').textContent = userEmail;
+        const avatarEl = document.getElementById('gdriveUserAvatar');
+        const initEl = document.getElementById('gdriveUserInitial');
+        if (userPicture) {
+          avatarEl.src = userPicture;
+          avatarEl.classList.remove('hidden');
+          initEl.classList.add('hidden');
+        } else {
+          avatarEl.classList.add('hidden');
+          initEl.classList.remove('hidden');
+          initEl.textContent = (userName || userEmail || 'G').charAt(0).toUpperCase();
+        }
+      } else {
+        card.classList.add('hidden');
+      }
+      updateStorageStatusBadge();
+    }
+
+    function activateLocalOnlyMode() {
+      appState.storageConfig.provider = 'local';
+      saveStorageConfigToLocal();
+      closeModal('cloudModal');
+      showToast('Mode penyimpanan lokal (IndexedDB) diaktifkan.', 'info');
+    }
+
+    function saveGDriveConfigOnly() {
+      const clientId = document.getElementById('gdriveClientId').value.trim();
+      const folderName = document.getElementById('gdriveFolderName').value.trim() || 'Dokumentasi_Pekerjaan_DocuWork';
+
+      appState.storageConfig.provider = 'gdrive';
+      appState.storageConfig.gdrive = {
+        ...appState.storageConfig.gdrive,
+        clientId,
+        folderName
+      };
+      saveStorageConfigToLocal();
+      showToast('Konfigurasi Google Drive disimpan.', 'success');
+    }
+
+    function signInWithGoogleGmail(onSuccessCallback = null) {
+      const inputEl = document.getElementById('gdriveClientId');
+      const clientId = (inputEl && inputEl.value.trim()) || appState.storageConfig.gdrive.clientId || '';
+      const folderName = (document.getElementById('gdriveFolderName') && document.getElementById('gdriveFolderName').value.trim()) || appState.storageConfig.gdrive.folderName || 'Dokumentasi_Pekerjaan_DocuWork';
+
+      if (!clientId) {
+        openModal('cloudModal');
+        switchCloudTab('gdrive');
+        if (inputEl) inputEl.focus();
+        showToast('Masukkan Google OAuth Client ID untuk popup login Gmail, atau gunakan tombol "Drive HP (Share)" untuk langsung simpan ke Google Drive ponsel tanpa setup.', 'warning');
+        return;
+      }
+
+      if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
+        showToast('Layanan Google Identity belum siap. Periksa koneksi internet Anda lalu coba lagi.', 'warning');
+        return;
+      }
+
+      appState.storageConfig.gdrive.clientId = clientId;
+      appState.storageConfig.gdrive.folderName = folderName;
+      saveStorageConfigToLocal();
+
+      try {
+        const tokenClient = window.google.accounts.oauth2.initTokenClient({
+          client_id: clientId,
+          scope: 'https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email',
+          callback: async (tokenResponse) => {
+            if (!tokenResponse || !tokenResponse.access_token) {
+              showToast('Autentikasi Gmail dibatalkan atau gagal.', 'warning');
+              return;
+            }
+
+            const accessToken = tokenResponse.access_token;
+            const expiresInSec = Number(tokenResponse.expires_in) || 3500;
+            appState.storageConfig.gdrive.accessToken = accessToken;
+            appState.storageConfig.gdrive.tokenExpiresAt = Date.now() + expiresInSec * 1000;
+            appState.storageConfig.gdrive.folderId = '';
+            appState.storageConfig.provider = 'gdrive';
+
+            try {
+              const profileRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+                headers: { Authorization: `Bearer ${accessToken}` }
+              });
+              if (profileRes.ok) {
+                const profile = await profileRes.json();
+                appState.storageConfig.gdrive.userEmail = profile.email || '';
+                appState.storageConfig.gdrive.userName = profile.name || '';
+                appState.storageConfig.gdrive.userPicture = profile.picture || '';
+              }
+            } catch (_) {}
+
+            saveStorageConfigToLocal();
+            renderGDriveProfileUI();
+            showToast(`Berhasil masuk dengan Gmail${appState.storageConfig.gdrive.userEmail ? ' (' + appState.storageConfig.gdrive.userEmail + ')' : ''}!`, 'success');
+
+            if (typeof onSuccessCallback === 'function') {
+              await onSuccessCallback(accessToken);
+            }
+          }
+        });
+
+        tokenClient.requestAccessToken({ prompt: 'select_account' });
+      } catch (err) {
+        showToast('Gagal membuka autentikasi Gmail: ' + err.message, 'error');
+      }
+    }
+
+    function signOutGoogleDrive() {
+      const token = appState.storageConfig.gdrive.accessToken;
+      if (token && window.google && window.google.accounts && window.google.accounts.oauth2) {
+        try {
+          window.google.accounts.oauth2.revoke(token, () => {});
+        } catch (_) {}
+      }
+      appState.storageConfig.gdrive.accessToken = '';
+      appState.storageConfig.gdrive.tokenExpiresAt = 0;
+      appState.storageConfig.gdrive.folderId = '';
+      appState.storageConfig.gdrive.userEmail = '';
+      appState.storageConfig.gdrive.userName = '';
+      appState.storageConfig.gdrive.userPicture = '';
+      saveStorageConfigToLocal();
+      renderGDriveProfileUI();
+      showToast('Akun Gmail telah keluar dari Google Drive.', 'info');
+    }
+
+    async function getOrCreateGDriveFolder(folderName, token) {
+      if (appState.storageConfig.gdrive.folderId) {
+        return appState.storageConfig.gdrive.folderId;
+      }
+      try {
+        const query = encodeURIComponent(`name='${folderName.replace(/'/g, "\\'")}' and mimeType='application/vnd.google-apps.folder' and trashed=false`);
+        const searchRes = await fetch(`https://www.googleapis.com/drive/v3/files?q=${query}&fields=files(id,name)`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (searchRes.ok) {
+          const searchData = await searchRes.json();
+          if (searchData.files && searchData.files.length > 0) {
+            appState.storageConfig.gdrive.folderId = searchData.files[0].id;
+            saveStorageConfigToLocal();
+            return searchData.files[0].id;
+          }
+        }
+        const createRes = await fetch('https://www.googleapis.com/drive/v3/files', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            name: folderName,
+            mimeType: 'application/vnd.google-apps.folder'
+          })
+        });
+        if (createRes.ok) {
+          const created = await createRes.json();
+          appState.storageConfig.gdrive.folderId = created.id;
+          saveStorageConfigToLocal();
+          return created.id;
+        }
+      } catch (e) {
+        console.warn('Info folder Google Drive:', e);
+      }
+      return '';
+    }
+
+    function parseNextcloudUrlAndPath(rawUrl, rawFolder) {
+      let serverUrl = (rawUrl || '').trim();
+      let folderPath = (rawFolder || '').trim();
+
+      try {
+        if (serverUrl) {
+          const parsed = new URL(serverUrl);
+          serverUrl = `${parsed.protocol}//${parsed.host}`;
+          const dirParam = parsed.searchParams.get('dir');
+          if (dirParam && (!folderPath || folderPath === '/')) {
+            folderPath = decodeURIComponent(dirParam);
+          }
+        }
+      } catch (_) {
+        serverUrl = serverUrl.replace(/\/+$/, '');
+      }
+
+      if (!folderPath) {
+        folderPath = '/TS AREA 2026/DocuWork';
+      }
+      if (!folderPath.startsWith('/')) {
+        folderPath = '/' + folderPath;
+      }
+      return { serverUrl, folderPath };
+    }
+
+    function buildNextcloudWebDavUrl(serverUrl, username, folderPath, fileName = '', corsProxy = '') {
+      const cleanBase = serverUrl.replace(/\/+$/, '');
+      const cleanFolder = (folderPath || '').replace(/^\/+|\/+$/g, '');
+      const encodedSegments = cleanFolder
+        ? cleanFolder.split('/').filter(Boolean).map((seg) => encodeURIComponent(seg)).join('/')
+        : '';
+      const filePart = fileName ? '/' + encodeURIComponent(fileName) : '';
+      const rawWebDavUrl = `${cleanBase}/remote.php/dav/files/${encodeURIComponent(username)}${encodedSegments ? '/' + encodedSegments : ''}${filePart}`;
+      const proxy = (corsProxy || '').trim();
+      if (!proxy) return rawWebDavUrl;
+      return proxy.includes('?') || proxy.endsWith('=')
+        ? `${proxy}${encodeURIComponent(rawWebDavUrl)}`
+        : `${proxy.replace(/\/+$/, '')}/${rawWebDavUrl}`;
+    }
+
+    function saveNextcloudConfigOnly() {
+      const rawUrl = document.getElementById('ncServerUrl').value;
+      const username = document.getElementById('ncUsername').value.trim();
+      const password = document.getElementById('ncPassword').value;
+      const rawFolder = document.getElementById('ncFolderPath').value;
+      const corsProxy = document.getElementById('ncCorsProxy').value.trim();
+      const autoSync = document.getElementById('ncAutoSync').checked;
+
+      const { serverUrl, folderPath } = parseNextcloudUrlAndPath(rawUrl, rawFolder);
+
+      if (!serverUrl || !username || !password) {
+        showToast('Lengkapi URL Server, Username, dan Password Nextcloud.', 'warning');
+        return;
+      }
+
+      document.getElementById('ncServerUrl').value = serverUrl;
+      document.getElementById('ncFolderPath').value = folderPath;
+
+      ncSessionState = { folderEnsured: false, corsBlocked: false };
+      appState.storageConfig.provider = 'nextcloud';
+      appState.storageConfig.nextcloud = { serverUrl, username, password, folderPath, corsProxy, autoSync, connected: true };
+      saveStorageConfigToLocal();
+      showToast('Konfigurasi Nextcloud disimpan.', 'success');
+    }
+
+    async function testAndSaveNextcloud() {
+      const rawUrl = document.getElementById('ncServerUrl').value;
+      const username = document.getElementById('ncUsername').value.trim();
+      const password = document.getElementById('ncPassword').value;
+      const rawFolder = document.getElementById('ncFolderPath').value;
+      const corsProxy = document.getElementById('ncCorsProxy').value.trim();
+      const autoSync = document.getElementById('ncAutoSync').checked;
+
+      const { serverUrl, folderPath } = parseNextcloudUrlAndPath(rawUrl, rawFolder);
+
+      if (!serverUrl || !username || !password) {
+        showToast('Harap isi URL Server, Username, dan Password Nextcloud.', 'warning');
+        return;
+      }
+
+      document.getElementById('ncServerUrl').value = serverUrl;
+      document.getElementById('ncFolderPath').value = folderPath;
+
+      const btn = document.getElementById('testNcBtn');
+      const origHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span>Menguji koneksi...</span>';
+
+      try {
+        const webdavRoot = buildNextcloudWebDavUrl(serverUrl, username, '', '', corsProxy);
+        const authHeader = 'Basic ' + btoa(`${username}:${password}`);
+
+        const res = await fetch(webdavRoot, {
+          method: 'PROPFIND',
+          headers: {
+            Authorization: authHeader,
+            'OCS-APIRequest': 'true',
+            Depth: '0'
+          }
+        });
+
+        if (res.status === 207 || res.ok) {
+          await ensureNextcloudFolder(serverUrl, username, password, folderPath, corsProxy);
+          ncSessionState = { folderEnsured: true, corsBlocked: false };
+          appState.storageConfig.provider = 'nextcloud';
+          appState.storageConfig.nextcloud = { serverUrl, username, password, folderPath, corsProxy, autoSync, connected: true };
+          saveStorageConfigToLocal();
+          showToast('Koneksi Nextcloud WebDAV berhasil terhubung!', 'success');
+        } else if (res.status === 401) {
+          showToast('Autentikasi Nextcloud gagal (401 Unauthorized). Periksa username/password.', 'error');
+        } else {
+          showToast(`Server Nextcloud merespons status ${res.status}.`, 'warning');
+        }
+      } catch (err) {
+        ncSessionState = { folderEnsured: false, corsBlocked: true };
+        appState.storageConfig.provider = 'nextcloud';
+        appState.storageConfig.nextcloud = { serverUrl, username, password, folderPath, corsProxy, autoSync, connected: true };
+        saveStorageConfigToLocal();
+        showToast('Konfigurasi disimpan. Koneksi langsung dari domain ini diblokir CORS browser — Anda dapat mengisi CORS Proxy URL atau mengunduh Paket .ZIP untuk diunggah ke Nextcloud.', 'warning');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+      }
+    }
+
+    async function ensureNextcloudFolder(serverUrl, username, password, folderPath, corsProxy = '') {
+      if (ncSessionState.folderEnsured) return true;
+      const cleanPath = folderPath.replace(/^\/+|\/+$/g, '');
+      if (!cleanPath) return true;
+      const parts = cleanPath.split('/').filter(Boolean);
+      const authHeader = 'Basic ' + btoa(`${username}:${password}`);
+      let currentPath = '';
+
+      for (const part of parts) {
+        currentPath += (currentPath ? '/' : '') + part;
+        const mkcolUrl = buildNextcloudWebDavUrl(serverUrl, username, currentPath, '', corsProxy);
+        const res = await fetch(mkcolUrl, {
+          method: 'MKCOL',
+          headers: {
+            Authorization: authHeader,
+            'OCS-APIRequest': 'true'
+          }
+        });
+        if (!res.ok && res.status !== 201 && res.status !== 405) {
+          return false;
+        }
+      }
+      ncSessionState.folderEnsured = true;
+      return true;
+    }
+
+    async function syncSinglePhotoToCloud(activity, photo) {
+      const provider = appState.storageConfig.provider;
+      try {
+        const blob = await (await fetch(photo.dataUrl)).blob();
+        const safePrefix = activity.title ? sanitizeFileName(activity.title) + '_' : 'docuwork_';
+        const fileName = `${safePrefix}${photo.fileName}`;
+
+        if (provider === 'gdrive') {
+          const token = appState.storageConfig.gdrive.accessToken;
+          if (!token) {
+            return { ok: false, corsOrNetwork: false, message: 'Token Google Drive belum aktif' };
+          }
+          const folderId = await getOrCreateGDriveFolder(appState.storageConfig.gdrive.folderName, token);
+          const metadata = {
+            name: fileName,
+            parents: folderId ? [folderId] : []
+          };
+
+          const form = new FormData();
+          form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
+          form.append('file', blob);
+
+          const res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${token}` },
+            body: form
+          });
+
+          if (!res.ok) {
+            photo.syncStatus = 'error';
+            return { ok: false, corsOrNetwork: false, message: `HTTP ${res.status}` };
+          }
+          const data = await res.json();
+          photo.syncStatus = 'gdrive';
+          photo.remotePath = data.id || fileName;
+          return { ok: true };
+        }
+
+        if (provider === 'nextcloud') {
+          const { serverUrl, username, password, folderPath, corsProxy } = appState.storageConfig.nextcloud;
+          if (!serverUrl || !username || !password) {
+            return { ok: false, corsOrNetwork: false };
+          }
+
+          await ensureNextcloudFolder(serverUrl, username, password, folderPath, corsProxy);
+          const targetUrl = buildNextcloudWebDavUrl(serverUrl, username, folderPath, fileName, corsProxy);
+
+          const res = await fetch(targetUrl, {
+            method: 'PUT',
+            headers: {
+              Authorization: 'Basic ' + btoa(`${username}:${password}`),
+              'OCS-APIRequest': 'true',
+              'Content-Type': 'image/jpeg'
+            },
+            body: blob
+          });
+
+          if (!res.ok && res.status !== 201 && res.status !== 204) {
+            photo.syncStatus = 'error';
+            return { ok: false, corsOrNetwork: false, message: `WebDAV HTTP ${res.status}` };
+          }
+          ncSessionState.corsBlocked = false;
+          photo.syncStatus = 'nextcloud';
+          photo.remotePath = targetUrl;
+          return { ok: true };
+        }
+      } catch (err) {
+        const isCorsOrNet = err instanceof TypeError || /fetch|network|cors/i.test(String(err && err.message));
+        console.warn('Info sinkronisasi Cloud:', err && err.message ? err.message : err);
+        if (isCorsOrNet) {
+          ncSessionState.corsBlocked = true;
+          photo.syncStatus = 'pending_cors';
+          return { ok: false, corsOrNetwork: true };
+        }
+        photo.syncStatus = 'error';
+        return { ok: false, corsOrNetwork: false };
+      }
+      return { ok: false, corsOrNetwork: false };
+    }
+
+    async function uploadMetadataIndexToCloud() {
+      const provider = appState.storageConfig.provider;
+      if (provider === 'local') return;
+
+      const summaryData = appState.activities.map((a) => ({
+        id: a.id,
+        title: a.title,
+        location: a.location,
+        pic: a.pic,
+        description: a.description,
+        createdAt: a.createdAt,
+        photos: a.photos.map((p) => ({
+          id: p.id,
+          fileName: p.fileName,
+          caption: p.caption,
+          timestampFormatted: p.timestampFormatted,
+          syncStatus: p.syncStatus,
+          remotePath: p.remotePath
+        }))
+      }));
+
+      const jsonBlob = new Blob([JSON.stringify({ updatedAt: new Date().toISOString(), activities: summaryData }, null, 2)], {
+        type: 'application/json'
+      });
+
+      try {
+        if (provider === 'gdrive' && appState.storageConfig.gdrive.accessToken) {
+          const token = appState.storageConfig.gdrive.accessToken;
+          const folderId = await getOrCreateGDriveFolder(appState.storageConfig.gdrive.folderName, token);
+          const form = new FormData();
+          form.append('metadata', new Blob([JSON.stringify({ name: 'metadata_kegiatan_docuwork.json', parents: folderId ? [folderId] : [] })], { type: 'application/json' }));
+          form.append('file', jsonBlob);
+          await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${token}` },
+            body: form
+          });
+        } else if (provider === 'nextcloud' && appState.storageConfig.nextcloud.serverUrl && !ncSessionState.corsBlocked) {
+          const { serverUrl, username, password, folderPath, corsProxy } = appState.storageConfig.nextcloud;
+          const jsonUrl = buildNextcloudWebDavUrl(serverUrl, username, folderPath, 'database_kegiatan_docuwork.json', corsProxy);
+          await fetch(jsonUrl, {
+            method: 'PUT',
+            headers: {
+              Authorization: 'Basic ' + btoa(`${username}:${password}`),
+              'OCS-APIRequest': 'true',
+              'Content-Type': 'application/json'
+            },
+            body: jsonBlob
+          });
+        }
+      } catch (err) {
+        console.warn('Info unggah indeks JSON:', err && err.message ? err.message : err);
+      }
+    }
+
+    async function syncAllToCloud() {
+      const provider = appState.storageConfig.provider;
+      if (provider === 'local') {
+        openModal('cloudModal');
+        showToast('Pilih Google Drive atau Nextcloud terlebih dahulu.', 'info');
+        return;
+      }
+
+      if (provider === 'gdrive' && !appState.storageConfig.gdrive.accessToken) {
+        signInWithGoogleGmail(async () => {
+          await syncAllToCloud();
+        });
+        return;
+      }
+
+      const itemsToSync = [];
+      for (const act of appState.activities) {
+        for (const p of act.photos) {
+          if (p.syncStatus !== provider) {
+            itemsToSync.push({ act, photo: p });
+          }
+        }
+      }
+
+      if (itemsToSync.length === 0) {
+        await uploadMetadataIndexToCloud();
+        showToast('Semua foto sudah tersinkronisasi dengan Cloud!', 'success');
+        return;
+      }
+
+      const progressBox = document.getElementById('cloudSyncProgressBox');
+      const progressBar = document.getElementById('cloudSyncProgressBar');
+      const progressPct = document.getElementById('cloudSyncProgressPct');
+      const progressLabel = document.getElementById('cloudSyncProgressLabel');
+
+      if (progressBox) progressBox.classList.remove('hidden');
+
+      let successCount = 0;
+      let corsBlocked = false;
+
+      for (let i = 0; i < itemsToSync.length; i++) {
+        const { act, photo } = itemsToSync[i];
+        const pct = Math.round(((i + 1) / itemsToSync.length) * 100);
+        if (progressLabel) progressLabel.textContent = `Menyinkronkan foto ${i + 1} dari ${itemsToSync.length}...`;
+        if (progressBar) progressBar.style.width = `${pct}%`;
+        if (progressPct) progressPct.textContent = `${pct}%`;
+
+        const result = await syncSinglePhotoToCloud(act, photo);
+        if (result.ok) {
+          successCount++;
+        } else if (result.corsOrNetwork) {
+          corsBlocked = true;
+        }
+        await saveActivityToDB(act);
+      }
+
+      if (successCount > 0) {
+        await uploadMetadataIndexToCloud();
+      }
+      renderActivities();
+
+      setTimeout(() => {
+        if (progressBox) progressBox.classList.add('hidden');
+      }, 1500);
+
+      if (successCount > 0) {
+        showToast(`Sinkronisasi selesai: ${successCount}/${itemsToSync.length} foto terunggah.`, 'success');
+      } else if (corsBlocked) {
+        openModal('cloudModal');
+        showToast('Upload langsung diblokir kebijakan CORS lintas domain oleh browser. Silakan unduh Paket .ZIP lalu unggah ke folder Nextcloud, atau gunakan CORS Proxy.', 'warning');
+      } else {
+        showToast('Gagal mengunggah ke server Cloud. Periksa kredensial atau koneksi server.', 'error');
+      }
+    }
+
+    function downloadBackupBundle() {
+      const allItems = getAllFlattenedPhotoItems();
+      if (allItems.length === 0) {
+        showToast('Belum ada foto kegiatan untuk diunduh sebagai paket backup.', 'warning');
+        return;
+      }
+
+      try {
+        const encoder = new TextEncoder();
+        const zipEntries = [];
+
+        allItems.forEach((item, idx) => {
+          const safePrefix = item.activityTitle ? sanitizeFileName(item.activityTitle) + '_' : 'docuwork_';
+          const fileName = `${String(idx + 1).padStart(2, '0')}_${safePrefix}${item.photo.fileName}`;
+          const bytes = dataUrlToUint8Array(item.photo.dataUrl);
+          zipEntries.push({ name: fileName, bytes });
+        });
+
+        const metadataJson = JSON.stringify({
+          exportedAt: new Date().toISOString(),
+          nextcloudTarget: appState.storageConfig.nextcloud.folderPath,
+          activities: appState.activities.map((a) => ({
+            id: a.id,
+            title: a.title,
+            location: a.location,
+            pic: a.pic,
+            description: a.description,
+            photos: a.photos.map((p, i) => ({
+              no: i + 1,
+              fileName: p.fileName,
+              caption: p.caption,
+              timestampFormatted: p.timestampFormatted
+            }))
+          }))
+        }, null, 2);
+
+        zipEntries.push({
+          name: 'database_kegiatan_docuwork.json',
+          bytes: encoder.encode(metadataJson)
+        });
+
+        const zipBlob = buildUncompressedZipBlob(zipEntries);
+        const dateStamp = new Date().toISOString().slice(0, 10);
+        const zipName = `DocuWork_Nextcloud_Backup_${dateStamp}.zip`;
+
+        if (window.saveAs) {
+          window.saveAs(zipBlob, zipName);
+        } else {
+          const url = URL.createObjectURL(zipBlob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = zipName;
+          a.click();
+          URL.revokeObjectURL(url);
+        }
+        showToast(`Paket ${zipName} (${allItems.length} foto + JSON) berhasil diunduh!`, 'success');
+      } catch (err) {
+        showToast('Gagal membuat paket backup ZIP: ' + err.message, 'error');
+      }
+    }
+
+    function buildUncompressedZipBlob(entries) {
+      const encoder = new TextEncoder();
+      const crcTable = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) {
+          c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        }
+        crcTable[i] = c >>> 0;
+      }
+      const computeCrc32 = (data) => {
+        let crc = 0xFFFFFFFF;
+        for (let i = 0; i < data.length; i++) {
+          crc = crcTable[(crc ^ data[i]) & 0xFF] ^ (crc >>> 8);
+        }
+        return (crc ^ 0xFFFFFFFF) >>> 0;
+      };
+
+      const parts = [];
+      const centralDir = [];
+      let offset = 0;
+
+      for (const entry of entries) {
+        const nameBytes = encoder.encode(entry.name);
+        const data = entry.bytes;
+        const crc = computeCrc32(data);
+
+        const localHeader = new ArrayBuffer(30 + nameBytes.length);
+        const lv = new DataView(localHeader);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0, true);
+        lv.setUint16(8, 0, true);
+        lv.setUint16(10, 0, true);
+        lv.setUint16(12, 0, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, data.length, true);
+        lv.setUint32(22, data.length, true);
+        lv.setUint16(26, nameBytes.length, true);
+        lv.setUint16(28, 0, true);
+        new Uint8Array(localHeader, 30).set(nameBytes);
+
+        parts.push(new Uint8Array(localHeader), data);
+
+        const centralHeader = new ArrayBuffer(46 + nameBytes.length);
+        const cv = new DataView(centralHeader);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint16(12, 0, true);
+        cv.setUint16(14, 0, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, data.length, true);
+        cv.setUint32(24, data.length, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint16(30, 0, true);
+        cv.setUint16(32, 0, true);
+        cv.setUint16(34, 0, true);
+        cv.setUint16(36, 0, true);
+        cv.setUint32(38, 0, true);
+        cv.setUint32(42, offset, true);
+        new Uint8Array(centralHeader, 46).set(nameBytes);
+
+        centralDir.push(new Uint8Array(centralHeader));
+        offset += localHeader.byteLength + data.length;
+      }
+
+      const centralStart = offset;
+      let centralSize = 0;
+      for (const ch of centralDir) {
+        parts.push(ch);
+        centralSize += ch.length;
+      }
+
+      const eocd = new ArrayBuffer(22);
+      const ev = new DataView(eocd);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(4, 0, true);
+      ev.setUint16(6, 0, true);
+      ev.setUint16(8, entries.length, true);
+      ev.setUint16(10, entries.length, true);
+      ev.setUint32(12, centralSize, true);
+      ev.setUint32(16, centralStart, true);
+      ev.setUint16(20, 0, true);
+      parts.push(new Uint8Array(eocd));
+
+      return new Blob(parts, { type: 'application/zip' });
+    }
+
+    /**
+     * ============================================================================
+     * 7. RENDER DAFTAR SESI & KARTU FOTO
+     * ============================================================================
+     */
+    function renderActivities() {
+      const container = document.getElementById('activitiesContainer');
+      if (!container) return;
+
+      let totalPhotos = 0;
+      let totalSynced = 0;
+      let totalBytes = 0;
+
+      appState.activities.forEach((act) => {
+        totalPhotos += act.photos.length;
+        act.photos.forEach((p) => {
+          if (p.syncStatus === 'nextcloud' || p.syncStatus === 'gdrive') {
+            totalSynced++;
+          }
+          if (p.dataUrl) {
+            totalBytes += Math.round((p.dataUrl.length * 3) / 4);
+          }
+        });
+      });
+
+      const statActEl = document.getElementById('statActivities');
+      const statPhoEl = document.getElementById('statPhotos');
+      const statSynEl = document.getElementById('statSynced');
+      const statSizEl = document.getElementById('statStorageSize');
+
+      if (statActEl) statActEl.textContent = appState.activities.length;
+      if (statPhoEl) statPhoEl.textContent = totalPhotos;
+      if (statSynEl) statSynEl.textContent = totalSynced;
+      if (statSizEl) {
+        statSizEl.textContent = totalBytes > 1024 * 1024
+          ? `${(totalBytes / (1024 * 1024)).toFixed(2)} MB`
+          : `${Math.round(totalBytes / 1024)} KB`;
+      }
+
+      container.innerHTML = appState.activities.map((act) => {
+        const photosHtml = act.photos.map((photo, idx) => {
+          let syncBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">Lokal</span>`;
+          if (photo.syncStatus === 'nextcloud') {
+            syncBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">Nextcloud ✓</span>`;
+          } else if (photo.syncStatus === 'gdrive') {
+            syncBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">Drive ✓</span>`;
+          } else if (photo.syncStatus === 'pending_cors') {
+            syncBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300">Lokal • Siap Sync</span>`;
+          } else if (photo.syncStatus === 'error') {
+            syncBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">Belum Sync</span>`;
+          }
+
+          return `
+            <div class="group bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
+              <!-- Thumbnail Foto -->
+              <div class="relative aspect-[4/3] bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                <img
+                  src="${photo.dataUrl}"
+                  alt="Dokumentasi ${idx + 1}"
+                  onclick="openLightbox('${photo.id}')"
+                  class="w-full h-full object-cover cursor-zoom-in group-hover:scale-[1.02] transition-transform duration-200"
+                />
+                <div class="absolute top-2 left-2 flex items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-900/75 text-white backdrop-blur-sm">#${idx + 1}</span>
+                  ${syncBadge}
+                </div>
+                <div class="absolute top-2 right-2 flex items-center gap-1 opacity-95">
+                  ${idx > 0 ? `
+                    <button type="button" onclick="movePhotoOrder('${act.id}', ${idx}, -1)" title="Geser Kiri" class="p-1.5 rounded-lg bg-slate-900/75 hover:bg-blue-600 text-white backdrop-blur-sm transition">
+                      <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+                    </button>
+                  ` : ''}
+                  ${idx < act.photos.length - 1 ? `
+                    <button type="button" onclick="movePhotoOrder('${act.id}', ${idx}, 1)" title="Geser Kanan" class="p-1.5 rounded-lg bg-slate-900/75 hover:bg-blue-600 text-white backdrop-blur-sm transition">
+                      <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                    </button>
+                  ` : ''}
+                  <button type="button" onclick="triggerRetakePhoto('${act.id}', '${photo.id}')" title="Ganti / Retake Foto" class="p-1.5 rounded-lg bg-slate-900/75 hover:bg-amber-600 text-white backdrop-blur-sm transition">
+                    <i data-lucide="refresh-ccw" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <button type="button" onclick="confirmDeletePhoto('${act.id}', '${photo.id}')" title="Hapus Foto" class="p-1.5 rounded-lg bg-slate-900/75 hover:bg-red-600 text-white backdrop-blur-sm transition">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Input Keterangan & Timestamp -->
+              <div class="p-3.5 flex-1 flex flex-col justify-between space-y-2.5">
+                <div>
+                  <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Keterangan Foto</label>
+                  <textarea
+                    rows="2"
+                    placeholder="Tulis keterangan kegiatan pada foto ini..."
+                    oninput="updatePhotoCaption('${act.id}', '${photo.id}', this.value)"
+                    class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs sm:text-sm text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-none"
+                  >${escapeHtml(photo.caption || '')}</textarea>
+                </div>
+
+                <div>
+                  <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-0.5">Waktu &amp; Tanggal Realtime</label>
+                  <input
+                    type="text"
+                    value="${escapeHtml(photo.timestampFormatted)}"
+                    oninput="updatePhotoTimestamp('${act.id}', '${photo.id}', this.value)"
+                    class="w-full px-2 py-1 rounded-md border border-transparent hover:border-slate-200 dark:hover:border-slate-700 focus:border-blue-500 bg-transparent text-[11px] font-medium text-slate-500 dark:text-slate-400 outline-none"
+                  />
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+            <!-- Header Kartu Kegiatan (Judul Manual / Opsional) -->
+            <div class="px-5 py-4 bg-slate-50/80 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  ${act.title ? `<h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">${escapeHtml(act.title)}</h2>` : `<span class="text-sm font-semibold text-slate-500 dark:text-slate-400 italic">Tanpa Judul Kegiatan (Klik "Input Judul / Site" jika perlu)</span>`}
+                  <span class="text-xs font-medium px-2 py-0.5 rounded-md bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">${act.photos.length} Foto</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+                  ${act.location ? `<span class="inline-flex items-center gap-1"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-orange-500"></i>${escapeHtml(act.location)}</span>` : ''}
+                  ${act.pic ? `<span class="inline-flex items-center gap-1"><i data-lucide="user" class="w-3.5 h-3.5 text-blue-500"></i>PIC: ${escapeHtml(act.pic)}</span>` : ''}
+                  ${(act.startTime || act.endTime) ? `<span class="inline-flex items-center gap-1"><i data-lucide="calendar-clock" class="w-3.5 h-3.5 text-emerald-500"></i>${formatActivityRange(act.startTime, act.endTime)}</span>` : ''}
+                  ${act.description ? `<span>${escapeHtml(act.description)}</span>` : ''}
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 self-end sm:self-center">
+                <button
+                  type="button"
+                  onclick="openEditActivityModal('${act.id}')"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition"
+                >
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                  <span>${act.title || act.location ? 'Edit Info / Site' : 'Input Judul / Site'}</span>
+                </button>
+                <button
+                  type="button"
+                  onclick="confirmDeleteActivity('${act.id}')"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/40 hover:bg-red-100 dark:hover:bg-red-900/50 text-red-600 dark:text-red-400 transition"
+                >
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  <span>Hapus</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Body Kartu: Upload Zone & Grid Foto -->
+            <div class="p-5 space-y-5">
+              <!-- Dropzone Upload Foto -->
+              <label
+                ondragover="handleDragOver(event, this)"
+                ondragleave="handleDragLeave(event, this)"
+                ondrop="handleDropFiles(event, '${act.id}')"
+                class="flex flex-col sm:flex-row items-center justify-center gap-3 p-4 sm:p-5 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-blue-500 dark:hover:border-blue-500 bg-slate-50/60 dark:bg-slate-800/30 cursor-pointer transition text-center sm:text-left"
+              >
+                <input
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  class="hidden"
+                  onchange="handleFileSelect(event, '${act.id}')"
+                />
+                <div class="w-11 h-11 rounded-xl bg-blue-100 dark:bg-blue-950 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                  <i data-lucide="image-plus" class="w-6 h-6"></i>
+                </div>
+                <div class="flex-1">
+                  <p class="text-sm font-bold text-slate-800 dark:text-slate-100">Unggah Foto Kegiatan atau Ambil dari Kamera</p>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Seret &amp; lepas beberapa foto sekaligus, atau klik untuk memilih dari galeri / kamera perangkat. Timestamp realtime &amp; sync Cloud berjalan otomatis.</p>
+                </div>
+                <span class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white shadow-sm shrink-0">
+                  + Pilih Foto
+                </span>
+              </label>
+
+              <!-- Grid Foto -->
+              ${act.photos.length > 0 ? `
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                  ${photosHtml}
+                </div>
+              ` : ''}
+            </div>
+          </section>
+        `;
+      }).join('');
+
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+    }
+
+    function formatActivityRange(startStr, endStr) {
+      const fmt = (s) => {
+        if (!s) return '';
+        const d = new Date(s);
+        if (isNaN(d.getTime())) return s;
+        return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      };
+      if (startStr && endStr) return `${fmt(startStr)} – ${fmt(endStr)}`;
+      return fmt(startStr || endStr);
+    }
+
+    /**
+     * ============================================================================
+     * 8. INTERACTIVE PREVIEW OUTPUT & GENERATE EXPORT .DOCX
+     * ============================================================================
+     */
+    function syncExportConfigFromForm() {
+      const titleEl = document.getElementById('expDocTitle');
+      if (!titleEl) return;
+      appState.exportConfig.docTitle = titleEl.value.trim();
+      appState.exportConfig.subtitle = document.getElementById('expSubtitle').value.trim();
+      appState.exportConfig.picName = document.getElementById('expPicName').value.trim();
+      appState.exportConfig.periodLoc = document.getElementById('expPeriodLoc').value.trim();
+      appState.exportConfig.paperSize = document.getElementById('expPaperSize').value;
+      appState.exportConfig.showTimestamp = document.getElementById('expShowTimestamp').checked;
+      const checkedLayout = document.querySelector('input[name="docxLayoutOption"]:checked');
+      if (checkedLayout) {
+        appState.exportConfig.layout = checkedLayout.value;
+      }
+    }
+
+    function populateExportFormFromState() {
+      const cfg = appState.exportConfig;
+      document.getElementById('expDocTitle').value = cfg.docTitle || '';
+      document.getElementById('expSubtitle').value = cfg.subtitle || '';
+      document.getElementById('expPicName').value = cfg.picName || '';
+      document.getElementById('expPeriodLoc').value = cfg.periodLoc || '';
+      document.getElementById('expPaperSize').value = cfg.paperSize || 'A4';
+      document.getElementById('expShowTimestamp').checked = Boolean(cfg.showTimestamp);
+      const radio = document.querySelector(`input[name="docxLayoutOption"][value="${cfg.layout}"]`);
+      if (radio) radio.checked = true;
+    }
+
+    function openExportModal() {
+      const totalPhotos = appState.activities.reduce((sum, a) => sum + a.photos.length, 0);
+      if (totalPhotos === 0) {
+        showToast('Unggah minimal 1 foto kegiatan terlebih dahulu sebelum export ke DOCX.', 'warning');
+        return;
+      }
+      populateExportFormFromState();
+      openModal('exportModal');
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function openPreviewOutputModal() {
+      const cfg = appState.exportConfig;
+      const paperSelect = document.getElementById('prevPaperSelect');
+      const tsToggle = document.getElementById('prevToggleTimestamp');
+
+      if (paperSelect) paperSelect.value = cfg.paperSize;
+      if (tsToggle) tsToggle.checked = Boolean(cfg.showTimestamp);
+
+      updatePreviewToolbarButtons();
+      openModal('previewOutputModal');
+      renderDocumentPreview();
+      applyPreviewZoom(document.getElementById('prevZoomSelect').value || 'fit');
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function updatePreviewToolbarButtons() {
+      const activeLayout = appState.exportConfig.layout;
+      ['gridSplitRow', 'split2col', 'chronological'].forEach((fmt) => {
+        const btn = document.getElementById(`prevFmt-${fmt}`);
+        if (!btn) return;
+        if (fmt === activeLayout) {
+          btn.classList.add('bg-blue-600', 'text-white', 'shadow-sm');
+          btn.classList.remove('text-slate-300', 'hover:text-white');
+        } else {
+          btn.classList.remove('bg-blue-600', 'text-white', 'shadow-sm');
+          btn.classList.add('text-slate-300', 'hover:text-white');
+        }
+      });
+    }
+
+    function updatePreviewSetting(key, value) {
+      appState.exportConfig[key] = value;
+      populateExportFormFromState();
+      updatePreviewToolbarButtons();
+      renderDocumentPreview();
+      if (key === 'paperSize') {
+        applyPreviewZoom(document.getElementById('prevZoomSelect').value || 'fit');
+      }
+    }
+
+    function applyPreviewZoom(zoomVal) {
+      const wrapper = document.getElementById('previewZoomWrapper');
+      const scrollArea = document.getElementById('previewWorkspaceScroll');
+      const paper = document.getElementById('printPaperArea');
+      if (!wrapper || !scrollArea || !paper) return;
+
+      let scale = 1;
+      if (zoomVal === 'fit') {
+        const availWidth = scrollArea.clientWidth - 48;
+        const paperPxWidth = appState.exportConfig.paperSize === 'F4' ? 812 : 794;
+        scale = Math.min(1, Math.max(0.42, availWidth / paperPxWidth));
+      } else {
+        scale = parseFloat(zoomVal) || 1;
+      }
+      wrapper.style.transform = `scale(${scale})`;
+    }
+
+    function getAllFlattenedPhotoItems() {
+      const items = [];
+      appState.activities.forEach((act) => {
+        act.photos.forEach((photo) => {
+          items.push({
+            activityTitle: act.title || '',
+            activityLocation: act.location || '',
+            activityPic: act.pic || '',
+            photo
+          });
+        });
+      });
+      return items;
+    }
+
+    function buildActivityTopLeftMetaHtml(act, cfg, includeGlobal = false) {
+      const lines = [];
+      if (act && act.title) {
+        lines.push(`<div><strong>Kegiatan:</strong> ${escapeHtml(act.title)}</div>`);
+      }
+      const pic = (act && act.pic) || (includeGlobal ? cfg.picName : '');
+      if (pic) {
+        lines.push(`<div><strong>PIC / Teknisi:</strong> ${escapeHtml(pic)}</div>`);
+      }
+      if (act && (act.startTime || act.endTime)) {
+        lines.push(`<div><strong>Waktu:</strong> ${escapeHtml(formatActivityRange(act.startTime, act.endTime))}</div>`);
+      }
+      if (act && act.description) {
+        lines.push(`<div><strong>Keterangan:</strong> ${escapeHtml(act.description)}</div>`);
+      }
+      if (lines.length === 0) return '';
+      return `
+        <div style="text-align: left; font-size: 10pt; color: #0f172a; line-height: 1.45; margin-bottom: 8px;">
+          ${lines.join('')}
+        </div>
+      `;
+    }
+
+    function renderCleanTableHtml(photos, cfg) {
+      if (!photos || photos.length === 0) return '';
+
+      if (cfg.layout === 'gridSplitRow') {
+        let tbl = `<table style="width: 100%; border-collapse: collapse; table-layout: fixed; border: 1px solid #000000;"><tbody>`;
+        for (let i = 0; i < photos.length; i += 2) {
+          const left = photos[i];
+          const right = photos[i + 1] || null;
+
+          // Baris Foto (2 kolom bersih tanpa teks tambahan)
+          tbl += `<tr>`;
+          [left, right].forEach((photo) => {
+            if (!photo) {
+              tbl += `<td style="width: 50%; border: 1px solid #000000; padding: 8px; background: #ffffff;"></td>`;
+              return;
+            }
+            tbl += `
+              <td style="width: 50%; border: 1px solid #000000; padding: 8px; text-align: center; vertical-align: middle; background: #ffffff;">
+                <img src="${photo.dataUrl}" style="max-width: 100%; max-height: 220px; object-fit: contain; display: inline-block;" />
+              </td>
+            `;
+          });
+          tbl += `</tr>`;
+
+          // Baris Keterangan Terpisah di Bawah Foto
+          tbl += `<tr>`;
+          [left, right].forEach((photo) => {
+            if (!photo) {
+              tbl += `<td style="width: 50%; border: 1px solid #000000; padding: 6px 8px; height: 24px; background: #ffffff;"></td>`;
+              return;
+            }
+            const userCaption = (photo.caption || '').trim();
+            const tsText = cfg.showTimestamp && photo.timestampFormatted ? photo.timestampFormatted : '';
+            tbl += `
+              <td style="width: 50%; border: 1px solid #000000; padding: 6px 8px; height: 24px; text-align: center; vertical-align: middle; background: #ffffff; font-size: 9.5pt; color: #0f172a;">
+                ${userCaption ? `<div>${escapeHtml(userCaption)}</div>` : ''}
+                ${tsText ? `<div style="font-size: 8.5pt; color: #334155; margin-top: ${userCaption ? '2px' : '0'};">${escapeHtml(tsText)}</div>` : ''}
+              </td>
+            `;
+          });
+          tbl += `</tr>`;
+        }
+        tbl += `</tbody></table>`;
+        return tbl;
+      }
+
+      if (cfg.layout === 'split2col') {
+        let tbl = `<table style="width: 100%; border-collapse: collapse; table-layout: fixed; border: 1px solid #000000;"><tbody>`;
+        photos.forEach((photo) => {
+          const userCaption = (photo.caption || '').trim();
+          const tsText = cfg.showTimestamp && photo.timestampFormatted ? photo.timestampFormatted : '';
+          tbl += `
+            <tr>
+              <td style="width: 52%; border: 1px solid #000000; padding: 8px; text-align: center; vertical-align: middle; background: #ffffff;">
+                <img src="${photo.dataUrl}" style="max-width: 100%; max-height: 200px; object-fit: contain; display: inline-block;" />
+              </td>
+              <td style="width: 48%; border: 1px solid #000000; padding: 8px 10px; vertical-align: middle; background: #ffffff; font-size: 10pt; color: #0f172a;">
+                ${userCaption ? `<div>${escapeHtml(userCaption)}</div>` : ''}
+                ${tsText ? `<div style="font-size: 8.5pt; color: #334155; margin-top: ${userCaption ? '4px' : '0'};">${escapeHtml(tsText)}</div>` : ''}
+              </td>
+            </tr>
+          `;
+        });
+        tbl += `</tbody></table>`;
+        return tbl;
+      }
+
+      // Opsi 3: Log Baris
+      let tbl = `<table style="width: 100%; border-collapse: collapse; border: 1px solid #000000;"><tbody>`;
+      photos.forEach((photo, idx) => {
+        const userCaption = (photo.caption || '').trim();
+        const tsText = cfg.showTimestamp && photo.timestampFormatted ? photo.timestampFormatted : '';
+        tbl += `
+          <tr>
+            <td style="width: 8%; border: 1px solid #000000; padding: 6px; text-align: center; vertical-align: middle; font-size: 9.5pt;">${idx + 1}</td>
+            <td style="width: 46%; border: 1px solid #000000; padding: 8px; text-align: center; vertical-align: middle;">
+              <img src="${photo.dataUrl}" style="max-width: 100%; max-height: 170px; object-fit: contain; display: inline-block;" />
+            </td>
+            <td style="width: 46%; border: 1px solid #000000; padding: 8px 10px; vertical-align: middle; font-size: 9.5pt; color: #0f172a;">
+              ${userCaption ? `<div>${escapeHtml(userCaption)}</div>` : ''}
+              ${tsText ? `<div style="font-size: 8.5pt; color: #334155; margin-top: ${userCaption ? '4px' : '0'};">${escapeHtml(tsText)}</div>` : ''}
+            </td>
+          </tr>
+        `;
+      });
+      tbl += `</tbody></table>`;
+      return tbl;
+    }
+
+    function renderDocumentPreview() {
+      const paper = document.getElementById('printPaperArea');
+      if (!paper) return;
+
+      const cfg = appState.exportConfig;
+      const activitiesWithPhotos = appState.activities.filter((a) => a.photos && a.photos.length > 0);
+
+      if (cfg.paperSize === 'F4') {
+        paper.style.width = '215mm';
+        paper.style.minHeight = '330mm';
+      } else {
+        paper.style.width = '210mm';
+        paper.style.minHeight = '297mm';
+      }
+
+      let html = '';
+
+      if (cfg.docTitle || cfg.subtitle) {
+        html += `
+          <div style="text-align: center; margin-bottom: 12px;">
+            ${cfg.docTitle ? `<div style="font-size: 14pt; font-weight: 700; color: #000000;">${escapeHtml(cfg.docTitle)}</div>` : ''}
+            ${cfg.subtitle ? `<div style="font-size: 10.5pt; color: #334155; margin-top: 2px;">${escapeHtml(cfg.subtitle)}</div>` : ''}
+          </div>
+        `;
+      }
+
+      if (activitiesWithPhotos.length === 0) {
+        html += `
+          <div style="border: 1px dashed #94a3b8; padding: 28px 16px; text-align: center; color: #475569; font-size: 10pt; margin: 12px 0;">
+            Belum ada foto kegiatan yang diunggah.
+          </div>
+        `;
+        paper.innerHTML = html;
+        return;
+      }
+
+      activitiesWithPhotos.forEach((act, actIdx) => {
+        const siteName = (act.location || '').trim() || (actIdx === 0 ? (cfg.periodLoc || '').trim() : '');
+        const topLeftMetaHtml = buildActivityTopLeftMetaHtml(act, cfg, actIdx === 0);
+
+        html += `<div style="margin-bottom: ${actIdx < activitiesWithPhotos.length - 1 ? '20px' : '0'};">`;
+        if (topLeftMetaHtml) {
+          html += topLeftMetaHtml;
+        }
+        if (siteName) {
+          html += `
+            <div style="text-align: center; font-weight: 700; font-size: 11pt; color: #000000; margin-bottom: 6px;">
+              ${escapeHtml(siteName)}
+            </div>
+          `;
+        }
+        html += renderCleanTableHtml(act.photos, cfg);
+        html += `</div>`;
+      });
+
+      paper.innerHTML = html;
+    }
+
+    async function handleExportDocx(event) {
+      event.preventDefault();
+      syncExportConfigFromForm();
+      await executeDocxExport();
+    }
+
+    async function buildDocxBlobAndFilename() {
+      const activitiesWithPhotos = appState.activities.filter((a) => a.photos && a.photos.length > 0);
+      if (activitiesWithPhotos.length === 0) {
+        showToast('Unggah minimal 1 foto kegiatan terlebih dahulu sebelum export ke DOCX.', 'warning');
+        return null;
+      }
+
+      if (!window.docx) {
+        exportFallbackHtmlDoc();
+        return null;
+      }
+
+      syncExportConfigFromForm();
+      const {
+        Document,
+        Packer,
+        Paragraph,
+        TextRun,
+        Table,
+        TableRow,
+        TableCell,
+        ImageRun,
+        AlignmentType,
+        VerticalAlign,
+        WidthType,
+        BorderStyle,
+        HeightRule
+      } = window.docx;
+
+      const cfg = appState.exportConfig;
+      const docTitle = (cfg.docTitle || '').trim();
+      const subtitle = (cfg.subtitle || '').trim();
+      const paperSize = cfg.paperSize;
+      const layoutOption = cfg.layout;
+      const showTimestamp = Boolean(cfg.showTimestamp);
+      const atLeastRule = HeightRule ? HeightRule.ATLEAST : 'atLeast';
+
+      const pageDimensions = paperSize === 'F4'
+        ? { width: 12189, height: 18709 }
+        : { width: 11906, height: 16838 };
+
+      const blackBorder = { style: BorderStyle.SINGLE, size: 6, color: '000000' };
+      const tableBorders = {
+        top: blackBorder,
+        bottom: blackBorder,
+        left: blackBorder,
+        right: blackBorder,
+        insideHorizontal: blackBorder,
+        insideVertical: blackBorder
+      };
+
+      const children = [];
+
+      if (docTitle) {
+        children.push(
+          new Paragraph({
+            alignment: AlignmentType.CENTER,
+            spacing: { after: subtitle ? 40 : 140 },
+            children: [
+              new TextRun({
+                text: docTitle,
+                bold: true,
+                size: 28,
+                color: '000000',
+                font: 'Calibri'
+              })
+            ]
+          })
+        );
+      }
+
+      if (subtitle) {
+        children.push(
+          new Paragraph({
+            alignment: AlignmentType.CENTER,
+            spacing: { after: 140 },
+            children: [
+              new TextRun({
+                text: subtitle,
+                size: 21,
+                color: '334155',
+                font: 'Calibri'
+              })
+            ]
+          })
+        );
+      }
+
+      activitiesWithPhotos.forEach((act, actIdx) => {
+        const metaLines = [];
+        if (act.title) metaLines.push({ label: 'Kegiatan: ', value: act.title });
+        const pic = act.pic || (actIdx === 0 ? cfg.picName : '');
+        if (pic) metaLines.push({ label: 'PIC / Teknisi: ', value: pic });
+        if (act.startTime || act.endTime) {
+          metaLines.push({ label: 'Waktu: ', value: formatActivityRange(act.startTime, act.endTime) });
+        }
+        if (act.description) metaLines.push({ label: 'Keterangan: ', value: act.description });
+
+        metaLines.forEach((m, mIdx) => {
+          children.push(
+            new Paragraph({
+              alignment: AlignmentType.LEFT,
+              spacing: { after: mIdx === metaLines.length - 1 ? 100 : 30 },
+              children: [
+                new TextRun({ text: m.label, bold: true, size: 20, color: '000000', font: 'Calibri' }),
+                new TextRun({ text: m.value, size: 20, color: '000000', font: 'Calibri' })
+              ]
+            })
+          );
+        });
+
+        const siteName = (act.location || '').trim() || (actIdx === 0 ? (cfg.periodLoc || '').trim() : '');
+        if (siteName) {
+          children.push(
+            new Paragraph({
+              alignment: AlignmentType.CENTER,
+              spacing: { after: 80 },
+              children: [
+                new TextRun({
+                  text: siteName,
+                  bold: true,
+                  size: 22,
+                  color: '000000',
+                  font: 'Calibri'
+                })
+              ]
+            })
+          );
+        }
+
+        if (layoutOption === 'gridSplitRow') {
+          const gridRows = [];
+          for (let i = 0; i < act.photos.length; i += 2) {
+            const leftPhoto = act.photos[i];
+            const rightPhoto = act.photos[i + 1] || null;
+
+            const makePhotoCell = (photo) => {
+              if (!photo) {
+                return new TableCell({
+                  width: { size: 50, type: WidthType.PERCENTAGE },
+                  children: [new Paragraph({ text: '' })]
+                });
+              }
+              const imgBytes = dataUrlToUint8Array(photo.dataUrl);
+              const dim = calculateProportionalSize(photo.width, photo.height, 225, 230);
+              return new TableCell({
+                width: { size: 50, type: WidthType.PERCENTAGE },
+                verticalAlign: VerticalAlign.CENTER,
+                margins: { top: 90, bottom: 90, left: 90, right: 90 },
+                children: [
+                  new Paragraph({
+                    alignment: AlignmentType.CENTER,
+                    children: [
+                      new ImageRun({
+                        data: imgBytes,
+                        transformation: { width: dim.width, height: dim.height }
+                      })
+                    ]
+                  })
+                ]
+              });
+            };
+
+            const makeCaptionCell = (photo) => {
+              if (!photo) {
+                return new TableCell({
+                  width: { size: 50, type: WidthType.PERCENTAGE },
+                  margins: { top: 60, bottom: 60, left: 80, right: 80 },
+                  children: [new Paragraph({ text: '' })]
+                });
+              }
+              const userCaption = (photo.caption || '').trim();
+              const tsText = showTimestamp && photo.timestampFormatted ? photo.timestampFormatted : '';
+              const paras = [];
+              if (userCaption) {
+                paras.push(
+                  new Paragraph({
+                    alignment: AlignmentType.CENTER,
+                    spacing: { after: tsText ? 30 : 0 },
+                    children: [
+                      new TextRun({
+                        text: userCaption,
+                        size: 19,
+                        color: '000000',
+                        font: 'Calibri'
+                      })
+                    ]
+                  })
+                );
+              }
+              if (tsText) {
+                paras.push(
+                  new Paragraph({
+                    alignment: AlignmentType.CENTER,
+                    children: [
+                      new TextRun({
+                        text: tsText,
+                        size: 17,
+                        color: '334155',
+                        font: 'Calibri'
+                      })
+                    ]
+                  })
+                );
+              }
+              if (paras.length === 0) {
+                paras.push(new Paragraph({ text: '' }));
+              }
+
+              return new TableCell({
+                width: { size: 50, type: WidthType.PERCENTAGE },
+                verticalAlign: VerticalAlign.CENTER,
+                margins: { top: 60, bottom: 60, left: 80, right: 80 },
+                children: paras
+              });
+            };
+
+            gridRows.push(
+              new TableRow({
+                cantSplit: true,
+                children: [makePhotoCell(leftPhoto), makePhotoCell(rightPhoto)]
+              }),
+              new TableRow({
+                cantSplit: true,
+                height: { value: 340, rule: atLeastRule },
+                children: [makeCaptionCell(leftPhoto), makeCaptionCell(rightPhoto)]
+              })
+            );
+          }
+
+          children.push(
+            new Table({
+              width: { size: 100, type: WidthType.PERCENTAGE },
+              borders: tableBorders,
+              rows: gridRows
+            })
+          );
+        } else if (layoutOption === 'split2col') {
+          const rows = act.photos.map((photo) => {
+            const imgBytes = dataUrlToUint8Array(photo.dataUrl);
+            const dim = calculateProportionalSize(photo.width, photo.height, 230, 190);
+            const userCaption = (photo.caption || '').trim();
+            const tsText = showTimestamp && photo.timestampFormatted ? photo.timestampFormatted : '';
+            const paras = [];
+            if (userCaption) {
+              paras.push(
+                new Paragraph({
+                  spacing: { after: tsText ? 40 : 0 },
+                  children: [new TextRun({ text: userCaption, size: 20, color: '000000', font: 'Calibri' })]
+                })
+              );
+            }
+            if (tsText) {
+              paras.push(
+                new Paragraph({
+                  children: [new TextRun({ text: tsText, size: 17, color: '334155', font: 'Calibri' })]
+                })
+              );
+            }
+            if (paras.length === 0) {
+              paras.push(new Paragraph({ text: '' }));
+            }
+
+            return new TableRow({
+              cantSplit: true,
+              children: [
+                new TableCell({
+                  width: { size: 52, type: WidthType.PERCENTAGE },
+                  verticalAlign: VerticalAlign.CENTER,
+                  margins: { top: 90, bottom: 90, left: 90, right: 90 },
+                  children: [
+                    new Paragraph({
+                      alignment: AlignmentType.CENTER,
+                      children: [
+                        new ImageRun({
+                          data: imgBytes,
+                          transformation: { width: dim.width, height: dim.height }
+                        })
+                      ]
+                    })
+                  ]
+                }),
+                new TableCell({
+                  width: { size: 48, type: WidthType.PERCENTAGE },
+                  verticalAlign: VerticalAlign.CENTER,
+                  margins: { top: 90, bottom: 90, left: 100, right: 100 },
+                  children: paras
+                })
+              ]
+            });
+          });
+
+          children.push(
+            new Table({
+              width: { size: 100, type: WidthType.PERCENTAGE },
+              borders: tableBorders,
+              rows
+            })
+          );
+        } else {
+          const rows = act.photos.map((photo, idx) => {
+            const imgBytes = dataUrlToUint8Array(photo.dataUrl);
+            const dim = calculateProportionalSize(photo.width, photo.height, 200, 165);
+            const userCaption = (photo.caption || '').trim();
+            const tsText = showTimestamp && photo.timestampFormatted ? photo.timestampFormatted : '';
+            const paras = [];
+            if (userCaption) {
+              paras.push(
+                new Paragraph({
+                  spacing: { after: tsText ? 40 : 0 },
+                  children: [new TextRun({ text: userCaption, size: 19, color: '000000', font: 'Calibri' })]
+                })
+              );
+            }
+            if (tsText) {
+              paras.push(
+                new Paragraph({
+                  children: [new TextRun({ text: tsText, size: 17, color: '334155', font: 'Calibri' })]
+                })
+              );
+            }
+            if (paras.length === 0) {
+              paras.push(new Paragraph({ text: '' }));
+            }
+
+            return new TableRow({
+              cantSplit: true,
+              children: [
+                new TableCell({
+                  width: { size: 8, type: WidthType.PERCENTAGE },
+                  verticalAlign: VerticalAlign.CENTER,
+                  children: [
+                    new Paragraph({
+                      alignment: AlignmentType.CENTER,
+                      children: [new TextRun({ text: String(idx + 1), size: 19, color: '000000', font: 'Calibri' })]
+                    })
+                  ]
+                }),
+                new TableCell({
+                  width: { size: 46, type: WidthType.PERCENTAGE },
+                  verticalAlign: VerticalAlign.CENTER,
+                  margins: { top: 80, bottom: 80, left: 80, right: 80 },
+                  children: [
+                    new Paragraph({
+                      alignment: AlignmentType.CENTER,
+                      children: [
+                        new ImageRun({
+                          data: imgBytes,
+                          transformation: { width: dim.width, height: dim.height }
+                        })
+                      ]
+                    })
+                  ]
+                }),
+                new TableCell({
+                  width: { size: 46, type: WidthType.PERCENTAGE },
+                  verticalAlign: VerticalAlign.CENTER,
+                  margins: { top: 80, bottom: 80, left: 90, right: 90 },
+                  children: paras
+                })
+              ]
+            });
+          });
+
+          children.push(
+            new Table({
+              width: { size: 100, type: WidthType.PERCENTAGE },
+              borders: tableBorders,
+              rows
+            })
+          );
+        }
+
+        if (actIdx < activitiesWithPhotos.length - 1) {
+          children.push(new Paragraph({ text: '', spacing: { after: 200 } }));
+        }
+      });
+
+      const doc = new Document({
+        sections: [
+          {
+            properties: {
+              page: {
+                size: pageDimensions,
+                margin: {
+                  top: 900,
+                  bottom: 900,
+                  left: 900,
+                  right: 900
+                }
+              }
+            },
+            children
+          }
+        ]
+      });
+
+      const blob = await Packer.toBlob(doc);
+      const firstSite = (activitiesWithPhotos[0].location || cfg.periodLoc || docTitle || 'Dokumentasi_Kegiatan').trim();
+      const fileSlug = sanitizeFileName(firstSite);
+      const dateStamp = new Date().toISOString().slice(0, 10);
+      const finalName = `${fileSlug}_${dateStamp}.docx`;
+
+      return { blob, finalName };
+    }
+
+    async function executeDocxExport() {
+      const btn1 = document.getElementById('generateDocxBtn');
+      const btn2 = document.getElementById('previewDownloadDocxBtn');
+      const orig1 = btn1 ? btn1.innerHTML : '';
+      const orig2 = btn2 ? btn2.innerHTML : '';
+      if (btn1) { btn1.disabled = true; btn1.innerHTML = '<span>Membuat .DOCX...</span>'; }
+      if (btn2) { btn2.disabled = true; btn2.innerHTML = '<span>Membuat .DOCX...</span>'; }
+
+      try {
+        const result = await buildDocxBlobAndFilename();
+        if (!result) return;
+
+        if (window.saveAs) {
+          window.saveAs(result.blob, result.finalName);
+        } else {
+          const url = URL.createObjectURL(result.blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = result.finalName;
+          a.click();
+          URL.revokeObjectURL(url);
+        }
+
+        closeModal('exportModal');
+        showToast('File laporan .DOCX berhasil diunduh!', 'success');
+      } catch (err) {
+        console.error('Export DOCX Error:', err);
+        showToast('Gagal membuat file DOCX: ' + err.message, 'error');
+      } finally {
+        if (btn1) { btn1.disabled = false; btn1.innerHTML = orig1; }
+        if (btn2) { btn2.disabled = false; btn2.innerHTML = orig2; }
+      }
+    }
+
+    async function exportDocxToGoogleDrive() {
+      const totalPhotos = appState.activities.reduce((sum, a) => sum + a.photos.length, 0);
+      if (totalPhotos === 0) {
+        showToast('Unggah minimal 1 foto kegiatan terlebih dahulu sebelum export ke Google Drive.', 'warning');
+        return;
+      }
+
+      const { accessToken, tokenExpiresAt } = appState.storageConfig.gdrive;
+      const isTokenValid = Boolean(accessToken) && (!tokenExpiresAt || Date.now() < tokenExpiresAt);
+
+      if (!isTokenValid) {
+        signInWithGoogleGmail(async () => {
+          await exportDocxToGoogleDrive();
+        });
+        return;
+      }
+
+      const btn1 = document.getElementById('exportGdriveDocxBtn');
+      const btn2 = document.getElementById('previewGdriveDocxBtn');
+      const orig1 = btn1 ? btn1.innerHTML : '';
+      const orig2 = btn2 ? btn2.innerHTML : '';
+      if (btn1) { btn1.disabled = true; btn1.innerHTML = '<span>Mengunggah...</span>'; }
+      if (btn2) { btn2.disabled = true; btn2.innerHTML = '<span>Mengunggah ke Drive...</span>'; }
+
+      try {
+        const built = await buildDocxBlobAndFilename();
+        if (!built) return;
+
+        const folderId = await getOrCreateGDriveFolder(appState.storageConfig.gdrive.folderName, accessToken);
+        const metadata = {
+          name: built.finalName,
+          mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+          parents: folderId ? [folderId] : []
+        };
+
+        const form = new FormData();
+        form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
+        form.append('file', built.blob);
+
+        const res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,webViewLink', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${accessToken}` },
+          body: form
+        });
+
+        if (res.status === 401) {
+          appState.storageConfig.gdrive.accessToken = '';
+          appState.storageConfig.gdrive.tokenExpiresAt = 0;
+          saveStorageConfigToLocal();
+          renderGDriveProfileUI();
+          showToast('Sesi Gmail berakhir. Silakan login kembali.', 'warning');
+          signInWithGoogleGmail(async () => {
+            await exportDocxToGoogleDrive();
+          });
+          return;
+        }
+
+        if (!res.ok) {
+          throw new Error(`Google Drive HTTP ${res.status}`);
+        }
+
+        const data = await res.json();
+        const viewUrl = data.webViewLink || `https://drive.google.com/file/d/${data.id}/view`;
+
+        const banner = document.getElementById('docxCloudResultBanner');
+        const linkEl = document.getElementById('docxCloudResultLink');
+        if (banner && linkEl) {
+          document.getElementById('docxCloudResultTitle').textContent = `Tersimpan di Google Drive (${appState.storageConfig.gdrive.userEmail || 'Gmail'})`;
+          document.getElementById('docxCloudResultSub').textContent = `File: ${built.finalName}`;
+          linkEl.href = viewUrl;
+          banner.classList.remove('hidden');
+        }
+
+        showToast(`Berhasil export "${built.finalName}" ke Google Drive Anda!`, 'success');
+      } catch (err) {
+        showToast('Gagal menyimpan .DOCX ke Google Drive: ' + err.message, 'error');
+      } finally {
+        if (btn1) { btn1.disabled = false; btn1.innerHTML = orig1; }
+        if (btn2) { btn2.disabled = false; btn2.innerHTML = orig2; }
+      }
+    }
+
+    async function exportDocxToNextcloud() {
+      const btn = document.getElementById('exportNextcloudDocxBtn');
+      const orig = btn ? btn.innerHTML : '';
+      if (btn) { btn.disabled = true; btn.innerHTML = '<span>Mengunggah...</span>'; }
+
+      try {
+        const built = await buildDocxBlobAndFilename();
+        if (!built) return;
+
+        const { serverUrl, username, password, folderPath, corsProxy } = appState.storageConfig.nextcloud;
+        if (!serverUrl || !username || !password) {
+          openModal('cloudModal');
+          switchCloudTab('nextcloud');
+          showToast('Lengkapi konfigurasi Nextcloud terlebih dahulu.', 'warning');
+          return;
+        }
+
+        await ensureNextcloudFolder(serverUrl, username, password, folderPath, corsProxy);
+        const targetUrl = buildNextcloudWebDavUrl(serverUrl, username, folderPath, built.finalName, corsProxy);
+
+        const res = await fetch(targetUrl, {
+          method: 'PUT',
+          headers: {
+            Authorization: 'Basic ' + btoa(`${username}:${password}`),
+            'OCS-APIRequest': 'true',
+            'Content-Type': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+          },
+          body: built.blob
+        });
+
+        if (!res.ok && res.status !== 201 && res.status !== 204) {
+          throw new Error(`Nextcloud HTTP ${res.status}`);
+        }
+
+        const banner = document.getElementById('docxCloudResultBanner');
+        const linkEl = document.getElementById('docxCloudResultLink');
+        if (banner && linkEl) {
+          document.getElementById('docxCloudResultTitle').textContent = 'File .DOCX berhasil diunggah ke Nextcloud!';
+          document.getElementById('docxCloudResultSub').textContent = `Folder: ${folderPath}/${built.finalName}`;
+          linkEl.href = 'https://nextcloud-ntb.blip.net.id/apps/files/files/26638?dir=/TS%20AREA%202026/DocuWork';
+          banner.classList.remove('hidden');
+        }
+
+        showToast(`Berhasil menyimpan "${built.finalName}" ke server Nextcloud!`, 'success');
+      } catch (err) {
+        const isCors = err instanceof TypeError || /fetch|network|cors/i.test(String(err && err.message));
+        if (isCors) {
+          showToast('Upload langsung ke Nextcloud diblokir CORS lintas domain oleh browser. File .DOCX akan diunduh ke perangkat agar bisa Anda unggah ke Nextcloud.', 'warning');
+          await executeDocxExport();
+        } else {
+          showToast('Gagal menyimpan .DOCX ke Nextcloud: ' + err.message, 'error');
+        }
+      } finally {
+        if (btn) { btn.disabled = false; btn.innerHTML = orig; }
+      }
+    }
+
+    async function shareDocxToNativeDrive() {
+      const btn = document.getElementById('shareDriveDocxBtn');
+      const orig = btn ? btn.innerHTML : '';
+      if (btn) { btn.disabled = true; btn.innerHTML = '<span>Menyiapkan...</span>'; }
+
+      try {
+        const built = await buildDocxBlobAndFilename();
+        if (!built) return;
+
+        const docxFile = new File([built.blob], built.finalName, {
+          type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+        });
+
+        if (navigator.canShare && navigator.canShare({ files: [docxFile] }) && navigator.share) {
+          await navigator.share({
+            files: [docxFile],
+            title: built.finalName,
+            text: 'Simpan laporan dokumentasi kegiatan ke Google Drive'
+          });
+          showToast('Menu berbagi dibuka — pilih "Simpan ke Drive" untuk menyimpan ke akun Gmail Anda.', 'success');
+        } else {
+          if (window.saveAs) {
+            window.saveAs(built.blob, built.finalName);
+          }
+          showToast('Browser desktop ini tidak mendukung Share File langsung. File .DOCX telah diunduh — atau gunakan tombol "Google Drive (Gmail)" untuk upload langsung.', 'info');
+        }
+      } catch (err) {
+        if (err && err.name !== 'AbortError') {
+          showToast('Gagal membuka menu berbagi: ' + err.message, 'warning');
+        }
+      } finally {
+        if (btn) { btn.disabled = false; btn.innerHTML = orig; }
+      }
+    }
+
+    function exportFallbackHtmlDoc() {
+      const paper = document.getElementById('printPaperArea');
+      renderDocumentPreview();
+      const content = paper ? paper.innerHTML : '';
+      const htmlDoc = `<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>${content}</body></html>`;
+      const blob = new Blob([htmlDoc], { type: 'application/msword' });
+      if (window.saveAs) {
+        window.saveAs(blob, `Dokumentasi_Kegiatan_${new Date().toISOString().slice(0, 10)}.doc`);
+      }
+      showToast('Dokumen berhasil diunduh.', 'success');
+    }
+
+    /**
+     * ============================================================================
+     * 9. HELPER FUNCTIONS & GLOBAL EXPORTS
+     * ============================================================================
+     */
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function sanitizeFileName(str) {
+      return (str || 'file')
+        .replace(/[^a-zA-Z0-9_\-]/g, '_')
+        .replace(/_+/g, '_')
+        .replace(/^_|_$/g, '')
+        .slice(0, 50) || 'file';
+    }
+
+    function dataUrlToUint8Array(dataUrl) {
+      const base64 = dataUrl.split(',')[1] || '';
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return bytes;
+    }
+
+    function calculateProportionalSize(origW, origH, maxW, maxH) {
+      const w = origW || maxW;
+      const h = origH || maxH;
+      const ratio = Math.min(maxW / w, maxH / h, 1);
+      return {
+        width: Math.max(40, Math.round(w * ratio)),
+        height: Math.max(40, Math.round(h * ratio))
+      };
+    }
+
+    // Daftarkan semua fungsi handler ke objek global window
+    window.toggleDarkMode = toggleDarkMode;
+    window.openModal = openModal;
+    window.closeModal = closeModal;
+    window.switchCloudTab = switchCloudTab;
+    window.confirmResetAllData = confirmResetAllData;
+    window.openNewActivityModal = openNewActivityModal;
+    window.openEditActivityModal = openEditActivityModal;
+    window.saveActivityForm = saveActivityForm;
+    window.confirmDeleteActivity = confirmDeleteActivity;
+    window.handleDragOver = handleDragOver;
+    window.handleDragLeave = handleDragLeave;
+    window.handleDropFiles = handleDropFiles;
+    window.handleFileSelect = handleFileSelect;
+    window.updatePhotoCaption = updatePhotoCaption;
+    window.updatePhotoTimestamp = updatePhotoTimestamp;
+    window.movePhotoOrder = movePhotoOrder;
+    window.triggerRetakePhoto = triggerRetakePhoto;
+    window.handleRetakeFileChange = handleRetakeFileChange;
+    window.confirmDeletePhoto = confirmDeletePhoto;
+    window.openLightbox = openLightbox;
+    window.activateLocalOnlyMode = activateLocalOnlyMode;
+    window.saveGDriveConfigOnly = saveGDriveConfigOnly;
+    window.signInWithGoogleGmail = signInWithGoogleGmail;
+    window.signOutGoogleDrive = signOutGoogleDrive;
+    window.saveNextcloudConfigOnly = saveNextcloudConfigOnly;
+    window.testAndSaveNextcloud = testAndSaveNextcloud;
+    window.syncAllToCloud = syncAllToCloud;
+    window.downloadBackupBundle = downloadBackupBundle;
+    window.syncExportConfigFromForm = syncExportConfigFromForm;
+    window.openExportModal = openExportModal;
+    window.openPreviewOutputModal = openPreviewOutputModal;
+    window.updatePreviewSetting = updatePreviewSetting;
+    window.applyPreviewZoom = applyPreviewZoom;
+    window.handleExportDocx = handleExportDocx;
+    window.executeDocxExport = executeDocxExport;
+    window.exportDocxToGoogleDrive = exportDocxToGoogleDrive;
+    window.exportDocxToNextcloud = exportDocxToNextcloud;
+    window.shareDocxToNativeDrive = shareDocxToNativeDrive;
+
+    // Inisialisasi aplikasi saat DOM siap
+    window.addEventListener('DOMContentLoaded', async () => {
+      initTheme();
+      startLiveClock();
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+      try {
+        await initIndexedDB();
+      } catch (e) {
+        console.warn('IndexedDB tidak tersedia, berjalan pada mode memori:', e);
+      }
+      await loadInitialData();
+    });
+  </script>
+</body>
+</html>
