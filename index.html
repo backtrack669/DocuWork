@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="id" class="scroll-smooth">
+<html lang="id" class="dark scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BLiP DocuWork — Dokumentasi Kegiatan & Export DOCX</title>
-  <!-- Favicon Logo BLiP -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%23242424'/%3E%3Crect x='33' y='16' width='7' height='26' rx='3.5' fill='%23ffffff'/%3E%3Crect x='80' y='16' width='7' height='26' rx='3.5' fill='%23ffffff'/%3E%3Cpath d='M25 65 C25 41 40 31 60 31 C80 31 95 41 95 65 L95 92 L83 96 L79 73 C75 79 68 83 60 83 C52 83 45 79 41 73 L37 96 L25 92 Z' fill='%23ffffff'/%3E%3Crect x='16' y='59' width='8' height='18' rx='4' fill='%23ffffff'/%3E%3Crect x='96' y='59' width='8' height='18' rx='4' fill='%23ffffff'/%3E%3Cpath d='M42 54 C42 45 50 41 60 41 C70 41 78 45 78 54 C78 62 72 68 60 68 C48 68 42 62 42 54 Z' fill='%23242424'/%3E%3Ccircle cx='46' cy='66' r='10' fill='%23ffffff' stroke='%23242424' stroke-width='3'/%3E%3Ccircle cx='74' cy='66' r='10' fill='%23ffffff' stroke='%23242424' stroke-width='3'/%3E%3Cpath d='M53 64 Q60 72 67 64' fill='none' stroke='%23ffffff' stroke-width='3.5' stroke-linecap='round'/%3E%3Cpath d='M45 81 Q50 87 52 94' fill='none' stroke='%23ffffff' stroke-width='3.5' stroke-linecap='round'/%3E%3Cpath d='M75 81 Q70 87 68 94' fill='none' stroke='%23ffffff' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <title>DocuWork — Dokumentasi Kegiatan & Export DOCX</title>
+  <!-- Favicon Logo Browser (#242424 & #FB5F08) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23242424'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23FB5F08' stroke-width='4'/%3E%3Cellipse cx='32' cy='32' rx='8' ry='18' fill='none' stroke='%23FB5F08' stroke-width='3.5'/%3E%3Cline x1='14' y1='32' x2='50' y2='32' stroke='%23FB5F08' stroke-width='3.5'/%3E%3C/svg%3E" />
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -21,15 +21,13 @@
             sans: ['Inter', 'sans-serif']
           },
           colors: {
-            blip: {
-              orange: '#FB5F08',
-              orangeHover: '#e05204',
-              gold: '#FCC265',
-              goldDark: '#e5a947',
-              dark: '#242424',
-              darkCard: '#2c2c2c',
-              darkSurface: '#1b1b1b',
-              darkBorder: '#3a3a3a'
+            brand: {
+              base: '#242424',
+              surface: '#1c1c1c',
+              elevated: '#2d2d2d',
+              border: '#383838',
+              accent: '#FB5F08',
+              accentHover: '#e05204'
             }
           }
         }
@@ -49,9 +47,8 @@
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
-      --blip-orange: #FB5F08;
-      --blip-gold: #FCC265;
-      --blip-dark: #242424;
+      --color-base: #242424;
+      --color-accent: #FB5F08;
     }
     @media print {
       body * {
@@ -70,109 +67,69 @@
         box-shadow: none !important;
         transform: none !important;
         background: #ffffff !important;
-        color: #0f172a !important;
+        color: #000000 !important;
       }
     }
   </style>
 </head>
-<body class="bg-[#f7f6f4] text-[#242424] dark:bg-[#1a1a1a] dark:text-neutral-100 font-sans antialiased transition-colors duration-200 min-h-screen flex flex-col">
+<body class="bg-[#242424] text-neutral-100 font-sans antialiased min-h-screen flex flex-col">
 
   <!-- ==================== STICKY HEADER & REALTIME CLOCK ==================== -->
   <header class="sticky top-0 z-40 bg-[#242424]/95 backdrop-blur-md border-b border-[#383838] text-white shadow-md">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-        <!-- Brand Logo BLiP & Subtitle -->
+        <!-- Logo Browser & Judul Aplikasi -->
         <div class="flex items-center justify-between">
-          <div class="flex items-center gap-3.5">
-            <!-- Logo Resmi BLiP (Robot Mascot + Wordmark BLiP di atas #242424) -->
-            <div class="px-2.5 py-1.5 rounded-xl bg-[#242424] border border-[#FB5F08]/50 shadow-inner flex items-center justify-center shrink-0">
-              <svg class="h-8 sm:h-9 w-auto" viewBox="0 0 330 112" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="BLiP Logo">
-                <!-- Antena Kiri & Kanan -->
-                <rect x="27" y="12" width="7" height="28" rx="3.5" fill="#FFFFFF"/>
-                <rect x="78" y="12" width="7" height="28" rx="3.5" fill="#FFFFFF"/>
-                <!-- Kepala & Helm Robot -->
-                <path d="M18 65 C18 39 34 28 56 28 C78 28 94 39 94 65 L94 95 L81 99 L77 74 C72 81 65 85 56 85 C47 85 40 81 35 74 L31 99 L18 95 Z" fill="#FFFFFF"/>
-                <!-- Telinga Kiri & Kanan -->
-                <path d="M9 61 C9 57 12 55 16 55 L16 77 C12 77 9 75 9 71 Z" fill="#FFFFFF"/>
-                <path d="M103 61 C103 57 100 55 96 55 L96 77 C100 77 103 75 103 71 Z" fill="#FFFFFF"/>
-                <!-- Visor Wajah -->
-                <path d="M36 53 C36 43 45 39 56 39 C67 39 76 43 76 53 C76 62 69 68 56 68 C43 68 36 62 36 53 Z" fill="#242424"/>
-                <!-- Kacamata / Mata Bulat -->
-                <circle cx="41" cy="67" r="11" fill="#FFFFFF" stroke="#242424" stroke-width="3.2"/>
-                <circle cx="71" cy="67" r="11" fill="#FFFFFF" stroke="#242424" stroke-width="3.2"/>
-                <!-- Senyum -->
-                <path d="M48 65 Q56 74 64 65" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" fill="none"/>
-                <!-- Garis Dagu -->
-                <path d="M40 83 Q46 89 48 97" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" fill="none"/>
-                <path d="M72 83 Q66 89 64 97" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" fill="none"/>
-
-                <!-- Wordmark: B -->
-                <path d="M128 33 H166 C177 33 183 38 183 46.5 C183 52.5 179.5 56.5 174 58 C180.5 59.5 185 64 185 71 C185 80.5 178 86 166 86 H128 Z M139 42 V54 H164 C169.5 54 172.5 51.8 172.5 48 C172.5 44.2 169.5 42 164 42 Z M139 62.5 V77 H165 C171 77 174 74.5 174 69.8 C174 65 171 62.5 165 62.5 Z" fill="#FFFFFF"/>
-                <!-- Wordmark: L -->
-                <path d="M198 33 H209 V76.5 H242 V86 H198 Z" fill="#FFFFFF"/>
-                <!-- Wordmark: i -->
-                <circle cx="258.5" cy="36.5" r="6" fill="#FFFFFF"/>
-                <rect x="253" y="48" width="11" height="38" rx="1.5" fill="#FFFFFF"/>
-                <!-- Wordmark: P -->
-                <path d="M279 33 H314 C325 33 331 39.5 331 49.5 C331 59.5 325 66 314 66 H290 V86 H279 Z M290 42.5 V56.5 H312.5 C318 56.5 320.5 53.8 320.5 49.5 C320.5 45.2 318 42.5 312.5 42.5 Z" fill="#FFFFFF"/>
-              </svg>
+          <div class="flex items-center gap-3">
+            <!-- Logo Browser -->
+            <div class="w-10 h-10 rounded-xl bg-[#FB5F08] text-white flex items-center justify-center shadow-md shadow-[#FB5F08]/25 shrink-0" title="DocuWork Web App">
+              <i data-lucide="globe" class="w-5 h-5"></i>
             </div>
-            <div class="border-l border-white/15 pl-3">
+            <div>
               <div class="flex items-center gap-2">
                 <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">DocuWork</h1>
-                <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#FB5F08]/20 text-[#FCC265] border border-[#FB5F08]/50">
+                <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#FB5F08]/15 text-[#FB5F08] border border-[#FB5F08]/40">
                   Drive .DOCX Sync
                 </span>
               </div>
-              <p class="text-xs text-neutral-300">Dokumentasi Kegiatan &amp; Export Tabel .DOCX</p>
+              <p class="text-xs text-neutral-400">Dokumentasi Kegiatan &amp; Export Tabel .DOCX</p>
             </div>
           </div>
-
-          <!-- Tombol Dark Mode Mobile -->
-          <button type="button" onclick="toggleDarkMode()" aria-label="Ganti Tema" class="lg:hidden p-2 rounded-xl border border-white/15 text-[#FCC265] hover:bg-white/10">
-            <i data-lucide="moon" class="w-5 h-5 dark:hidden"></i>
-            <i data-lucide="sun" class="w-5 h-5 hidden dark:block text-[#FCC265]"></i>
-          </button>
         </div>
 
         <!-- Jam Realtime & Aksi Utama -->
         <div class="flex flex-wrap items-center justify-between lg:justify-end gap-2 sm:gap-2.5">
           <!-- Live Realtime Clock Pill -->
-          <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#1b1b1b] border border-[#3a3a3a] text-xs font-medium">
+          <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#1c1c1c] border border-[#383838] text-xs font-medium">
             <span class="relative flex h-2.5 w-2.5">
               <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#FB5F08] opacity-75"></span>
               <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#FB5F08]"></span>
             </span>
-            <span id="liveClockDisplay" class="tabular-nums text-[#FCC265] font-semibold">Memuat waktu...</span>
+            <span id="liveClockDisplay" class="tabular-nums text-neutral-200 font-semibold">Memuat waktu...</span>
           </div>
 
           <!-- Status Storage Badge -->
-          <button type="button" onclick="openModal('cloudModal')" id="storageStatusBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#FCC265]/15 text-[#FCC265] border border-[#FCC265]/40 hover:bg-[#FCC265]/25 transition">
-            <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
+          <button type="button" onclick="openModal('cloudModal')" id="storageStatusBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#1c1c1c] text-neutral-200 border border-[#383838] hover:border-[#FB5F08] transition">
+            <i data-lucide="cloud" class="w-3.5 h-3.5 text-[#FB5F08]"></i>
             <span id="storageStatusText">Drive DOCX: OFF</span>
           </button>
 
           <!-- Action Buttons -->
           <div class="flex items-center gap-2">
-            <button type="button" onclick="openModal('cloudModal')" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-white/15 bg-white/5 hover:bg-white/15 text-white shadow-sm transition">
-              <i data-lucide="cloud" class="w-4 h-4 text-[#FCC265]"></i>
+            <button type="button" onclick="openModal('cloudModal')" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-[#383838] bg-[#1c1c1c] hover:border-[#FB5F08] text-white shadow-sm transition">
+              <i data-lucide="cloud" class="w-4 h-4 text-[#FB5F08]"></i>
               <span class="hidden sm:inline">Penyimpanan Cloud</span>
               <span class="sm:hidden">Cloud</span>
             </button>
 
-            <button type="button" onclick="openPreviewOutputModal()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-[#FCC265]/50 bg-[#FCC265] hover:bg-[#f5b449] text-[#242424] shadow-sm transition">
-              <i data-lucide="eye" class="w-4 h-4"></i>
+            <button type="button" onclick="openPreviewOutputModal()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-[#383838] bg-[#1c1c1c] hover:border-[#FB5F08] text-white shadow-sm transition">
+              <i data-lucide="eye" class="w-4 h-4 text-[#FB5F08]"></i>
               <span>Preview Output</span>
             </button>
 
-            <button type="button" onclick="openExportModal()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#FB5F08] hover:bg-[#e05204] text-white shadow-md shadow-[#FB5F08]/30 transition">
+            <button type="button" onclick="openExportModal()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#FB5F08] hover:bg-[#e05204] text-white shadow-md shadow-[#FB5F08]/25 transition">
               <i data-lucide="file-down" class="w-4 h-4"></i>
               <span>Export .DOCX</span>
-            </button>
-
-            <button type="button" onclick="toggleDarkMode()" aria-label="Ganti Tema" class="hidden lg:inline-flex p-2 rounded-xl border border-white/15 text-[#FCC265] hover:bg-white/10 transition">
-              <i data-lucide="moon" class="w-5 h-5 dark:hidden"></i>
-              <i data-lucide="sun" class="w-5 h-5 hidden dark:block text-[#FCC265]"></i>
             </button>
           </div>
         </div>
@@ -184,27 +141,27 @@
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
     <!-- Ringkasan Statistik & Tombol Aksi -->
-    <div class="bg-white dark:bg-[#242424] rounded-2xl border border-neutral-200 dark:border-[#383838] p-4 sm:p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div class="bg-[#1c1c1c] rounded-2xl border border-[#383838] p-4 sm:p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div class="flex flex-wrap items-center gap-4 sm:gap-6">
         <div>
-          <p class="text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">Total Sesi</p>
-          <p id="statActivities" class="text-2xl font-extrabold text-[#242424] dark:text-white">0</p>
+          <p class="text-xs font-semibold text-neutral-400 uppercase tracking-wider">Total Sesi</p>
+          <p id="statActivities" class="text-2xl font-extrabold text-white">0</p>
         </div>
-        <div class="h-8 w-px bg-neutral-200 dark:bg-[#383838]"></div>
+        <div class="h-8 w-px bg-[#383838]"></div>
         <div>
-          <p class="text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">Total Foto</p>
+          <p class="text-xs font-semibold text-neutral-400 uppercase tracking-wider">Total Foto</p>
           <p id="statPhotos" class="text-2xl font-extrabold text-[#FB5F08]">0</p>
         </div>
-        <div class="h-8 w-px bg-neutral-200 dark:bg-[#383838] hidden sm:block"></div>
+        <div class="h-8 w-px bg-[#383838] hidden sm:block"></div>
         <div class="hidden sm:block">
-          <p class="text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">Metadata GPS</p>
-          <p id="statGpsPhotos" class="text-2xl font-extrabold text-amber-600 dark:text-[#FCC265]">0</p>
+          <p class="text-xs font-semibold text-neutral-400 uppercase tracking-wider">Metadata GPS</p>
+          <p id="statGpsPhotos" class="text-2xl font-extrabold text-white">0</p>
         </div>
-        <div class="h-8 w-px bg-neutral-200 dark:bg-[#383838] hidden md:block"></div>
+        <div class="h-8 w-px bg-[#383838] hidden md:block"></div>
         <div class="hidden md:block">
-          <p class="text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">Kapasitas Lokal</p>
+          <p class="text-xs font-semibold text-neutral-400 uppercase tracking-wider">Kapasitas Lokal</p>
           <div class="flex items-center gap-2">
-            <p id="statStorageSize" class="text-sm font-bold text-[#242424] dark:text-neutral-200">0 KB</p>
+            <p id="statStorageSize" class="text-sm font-bold text-neutral-200">0 KB</p>
             <button type="button" onclick="confirmResetAllData()" title="Reset & Hapus Semua Data Lokal" class="text-[11px] font-bold text-[#FB5F08] hover:underline">Reset</button>
           </div>
         </div>
@@ -212,23 +169,23 @@
 
       <div class="flex flex-wrap items-center gap-2.5">
         <!-- Toggle Switch ON/OFF Auto-Upload DOCX ke Google Drive -->
-        <label class="inline-flex items-center justify-between gap-2.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-[#FCC265]/70 dark:border-[#FCC265]/40 bg-[#FCC265]/20 dark:bg-[#FCC265]/10 text-[#242424] dark:text-[#FCC265] cursor-pointer select-none transition hover:bg-[#FCC265]/30" title="Otomatis upload & perbarui hanya file output .DOCX ke Google Drive (foto mentah tidak dikirim)">
+        <label class="inline-flex items-center justify-between gap-2.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-[#383838] bg-[#242424] text-neutral-200 cursor-pointer select-none transition hover:border-[#FB5F08]" title="Otomatis upload & perbarui hanya file output .DOCX ke Google Drive (foto mentah tidak dikirim)">
           <span class="flex items-center gap-1.5">
             <i data-lucide="file-check-2" class="w-4 h-4 text-[#FB5F08]"></i>
             <span id="autoExportGdriveBtnText">Auto-Upload DOCX: OFF</span>
           </span>
           <span class="relative inline-flex items-center">
             <input type="checkbox" id="headerAutoDocxSwitch" onchange="toggleAutoExportDocxGDrive(this.checked)" class="sr-only peer" />
-            <span class="w-9 h-5 bg-neutral-300 dark:bg-[#3a3a3a] rounded-full peer peer-checked:bg-[#FB5F08] transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4"></span>
+            <span class="w-9 h-5 bg-[#383838] rounded-full peer peer-checked:bg-[#FB5F08] transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4"></span>
           </span>
         </label>
 
-        <a id="autoExportGdriveOpenLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold bg-[#242424] hover:bg-black text-[#FCC265] border border-[#FCC265]/40 shadow-sm transition" title="Buka file .DOCX terbaru di Google Drive">
+        <a id="autoExportGdriveOpenLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold bg-[#242424] hover:border-[#FB5F08] text-white border border-[#383838] shadow-sm transition" title="Buka file .DOCX terbaru di Google Drive">
           <span>Buka .DOCX Drive</span>
-          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+          <i data-lucide="external-link" class="w-3.5 h-3.5 text-[#FB5F08]"></i>
         </a>
 
-        <button type="button" onclick="openPreviewOutputModal()" class="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-neutral-300 dark:border-[#3a3a3a] bg-white dark:bg-[#2c2c2c] text-[#242424] dark:text-neutral-100 hover:bg-neutral-50 dark:hover:bg-[#353535] shadow-sm transition">
+        <button type="button" onclick="openPreviewOutputModal()" class="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-[#383838] bg-[#242424] text-neutral-100 hover:border-[#FB5F08] shadow-sm transition">
           <i data-lucide="eye" class="w-4 h-4 text-[#FB5F08]"></i>
           <span>Preview Output</span>
         </button>
@@ -246,12 +203,12 @@
     </div>
 
     <!-- Bilah Aksi Bawah -->
-    <div class="bg-white dark:bg-[#242424] rounded-2xl border border-neutral-200 dark:border-[#383838] p-4 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3">
-      <div class="text-xs sm:text-sm text-neutral-600 dark:text-neutral-300 text-center sm:text-left">
-        Tips: Salin gambar dari web/lokal lalu tekan <kbd class="px-1.5 py-0.5 text-xs font-semibold bg-neutral-100 dark:bg-[#1a1a1a] border border-neutral-300 dark:border-[#3a3a3a] rounded">Ctrl+V</kbd>. Jika EXIF kosong, waktu, GPS &amp; Nama Site otomatis dibaca dari watermark Timemark.
+    <div class="bg-[#1c1c1c] rounded-2xl border border-[#383838] p-4 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="text-xs sm:text-sm text-neutral-300 text-center sm:text-left">
+        Tips: Salin gambar dari web/lokal lalu tekan <kbd class="px-1.5 py-0.5 text-xs font-semibold bg-[#242424] border border-[#383838] text-[#FB5F08] rounded">Ctrl+V</kbd>. Jika EXIF kosong, waktu, GPS &amp; Nama Site otomatis dibaca dari watermark Timemark.
       </div>
       <div class="flex items-center gap-2.5 w-full sm:w-auto justify-center sm:justify-end">
-        <button type="button" onclick="openPreviewOutputModal()" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold border border-[#FCC265] bg-[#FCC265]/25 dark:bg-[#FCC265]/15 text-[#242424] dark:text-[#FCC265] hover:bg-[#FCC265]/40 transition">
+        <button type="button" onclick="openPreviewOutputModal()" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold border border-[#383838] bg-[#242424] text-white hover:border-[#FB5F08] transition">
           <i data-lucide="eye" class="w-4 h-4 text-[#FB5F08]"></i>
           <span>Preview Output</span>
         </button>
@@ -268,46 +225,46 @@
   <input type="file" id="retakeFileInput" accept="image/*" class="hidden" onchange="handleRetakeFileChange(event)" />
 
   <!-- ==================== MODAL 1: TAMBAH / EDIT KEGIATAN ==================== -->
-  <div id="activityModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4 overflow-y-auto">
-    <div class="bg-white dark:bg-[#242424] rounded-2xl border border-neutral-200 dark:border-[#3a3a3a] max-w-lg w-full shadow-2xl overflow-hidden my-8">
-      <div class="px-6 py-4 border-b border-neutral-200 dark:border-[#3a3a3a] flex items-center justify-between bg-[#242424] text-white">
+  <div id="activityModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-[#242424] rounded-2xl border border-[#383838] max-w-lg w-full shadow-2xl overflow-hidden my-8">
+      <div class="px-6 py-4 border-b border-[#383838] flex items-center justify-between bg-[#1c1c1c] text-white">
         <h2 id="activityModalTitle" class="text-lg font-bold">Informasi Kegiatan (Opsional)</h2>
-        <button type="button" onclick="closeModal('activityModal')" class="p-1.5 rounded-lg text-neutral-300 hover:text-white hover:bg-white/10">
+        <button type="button" onclick="closeModal('activityModal')" class="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-[#242424]">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
       <form id="activityForm" onsubmit="saveActivityForm(event)" class="p-6 space-y-4">
         <input type="hidden" id="editActivityId" value="" />
         <div>
-          <label class="block text-sm font-semibold mb-1.5 text-[#242424] dark:text-neutral-200">Judul Kegiatan Pekerjaan <span class="text-xs font-normal text-neutral-400">(Input Manual / Opsional)</span></label>
-          <input type="text" id="actTitleInput" placeholder="Ketik judul kegiatan secara manual atau biarkan kosong..." class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 dark:border-[#3a3a3a] bg-white dark:bg-[#1b1b1b] text-sm focus:ring-2 focus:ring-[#FB5F08] focus:border-[#FB5F08] outline-none" />
+          <label class="block text-sm font-semibold mb-1.5 text-neutral-200">Judul Kegiatan Pekerjaan <span class="text-xs font-normal text-neutral-400">(Input Manual / Opsional)</span></label>
+          <input type="text" id="actTitleInput" placeholder="Ketik judul kegiatan secara manual atau biarkan kosong..." class="w-full px-3.5 py-2.5 rounded-xl border border-[#383838] bg-[#1c1c1c] text-white text-sm focus:ring-2 focus:ring-[#FB5F08] focus:border-[#FB5F08] outline-none" />
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
-            <label class="block text-sm font-semibold mb-1.5 text-[#242424] dark:text-neutral-200">Nama Site / Lokasi</label>
-            <input type="text" id="actLocationInput" placeholder="Otomatis dari Timemark atau isi manual" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 dark:border-[#3a3a3a] bg-white dark:bg-[#1b1b1b] text-sm focus:ring-2 focus:ring-[#FB5F08] focus:border-[#FB5F08] outline-none" />
+            <label class="block text-sm font-semibold mb-1.5 text-neutral-200">Nama Site / Lokasi</label>
+            <input type="text" id="actLocationInput" placeholder="Otomatis dari Timemark atau isi manual" class="w-full px-3.5 py-2.5 rounded-xl border border-[#383838] bg-[#1c1c1c] text-white text-sm focus:ring-2 focus:ring-[#FB5F08] focus:border-[#FB5F08] outline-none" />
           </div>
           <div>
-            <label class="block text-sm font-semibold mb-1.5 text-[#242424] dark:text-neutral-200">PIC / Teknisi</label>
-            <input type="text" id="actPicInput" placeholder="Contoh: Tim Teknis NTB" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 dark:border-[#3a3a3a] bg-white dark:bg-[#1b1b1b] text-sm focus:ring-2 focus:ring-[#FB5F08] focus:border-[#FB5F08] outline-none" />
+            <label class="block text-sm font-semibold mb-1.5 text-neutral-200">PIC / Teknisi</label>
+            <input type="text" id="actPicInput" placeholder="Contoh: Tim Teknis NTB" class="w-full px-3.5 py-2.5 rounded-xl border border-[#383838] bg-[#1c1c1c] text-white text-sm focus:ring-2 focus:ring-[#FB5F08] focus:border-[#FB5F08] outline-none" />
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
-            <label class="block text-sm font-semibold mb-1.5 text-[#242424] dark:text-neutral-200">Waktu Mulai</label>
-            <input type="datetime-local" id="actStartTimeInput" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 dark:border-[#3a3a3a] bg-white dark:bg-[#1b1b1b] text-sm focus:ring-2 focus:ring-[#FB5F08] focus:border-[#FB5F08] outline-none" />
+            <label class="block text-sm font-semibold mb-1.5 text-neutral-200">Waktu Mulai</label>
+            <input type="datetime-local" id="actStartTimeInput" class="w-full px-3.5 py-2.5 rounded-xl border border-[#383838] bg-[#1c1c1c] text-white text-sm focus:ring-2 focus:ring-[#FB5F08] focus:border-[#FB5F08] outline-none" />
           </div>
           <div>
-            <label class="block text-sm font-semibold mb-1.5 text-[#242424] dark:text-neutral-200">Waktu Selesai</label>
-            <input type="datetime-local" id="actEndTimeInput" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 dark:border-[#3a3a3a] bg-white dark:bg-[#1b1b1b] text-sm focus:ring-2 focus:ring-[#FB5F08] focus:border-[#FB5F08] outline-none" />
+            <label class="block text-sm font-semibold mb-1.5 text-neutral-200">Waktu Selesai</label>
+            <input type="datetime-local" id="actEndTimeInput" class="w-full px-3.5 py-2.5 rounded-xl border border-[#383838] bg-[#1c1c1c] text-white text-sm focus:ring-2 focus:ring-[#FB5F08] focus:border-[#FB5F08] outline-none" />
           </div>
         </div>
         <div>
-          <label class="block text-sm font-semibold mb-1.5 text-[#242424] dark:text-neutral-200">Catatan Kegiatan</label>
-          <textarea id="actDescInput" rows="2" placeholder="Tuliskan catatan ringkas atau lingkup pekerjaan..." class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 dark:border-[#3a3a3a] bg-white dark:bg-[#1b1b1b] text-sm focus:ring-2 focus:ring-[#FB5F08] focus:border-[#FB5F08] outline-none"></textarea>
+          <label class="block text-sm font-semibold mb-1.5 text-neutral-200">Catatan Kegiatan</label>
+          <textarea id="actDescInput" rows="2" placeholder="Tuliskan catatan ringkas atau lingkup pekerjaan..." class="w-full px-3.5 py-2.5 rounded-xl border border-[#383838] bg-[#1c1c1c] text-white text-sm focus:ring-2 focus:ring-[#FB5F08] focus:border-[#FB5F08] outline-none"></textarea>
         </div>
         <div class="pt-2 flex items-center justify-end gap-2.5">
-          <button type="button" onclick="closeModal('activityModal')" class="px-4 py-2.5 rounded-xl text-sm font-semibold border border-neutral-300 dark:border-[#3a3a3a] text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-[#2c2c2c]">Batal</button>
+          <button type="button" onclick="closeModal('activityModal')" class="px-4 py-2.5 rounded-xl text-sm font-semibold border border-[#383838] bg-[#1c1c1c] text-neutral-300 hover:text-white">Batal</button>
           <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-[#FB5F08] hover:bg-[#e05204] text-white shadow-sm">Simpan</button>
         </div>
       </form>
@@ -315,27 +272,27 @@
   </div>
 
   <!-- ==================== MODAL 2: PENGATURAN PENYIMPANAN CLOUD ==================== -->
-  <div id="cloudModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4 overflow-y-auto">
-    <div class="bg-white dark:bg-[#242424] rounded-2xl border border-neutral-200 dark:border-[#3a3a3a] max-w-2xl w-full shadow-2xl overflow-hidden my-8">
-      <div class="px-6 py-4 border-b border-neutral-200 dark:border-[#3a3a3a] flex items-center justify-between bg-[#242424] text-white">
+  <div id="cloudModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-[#242424] rounded-2xl border border-[#383838] max-w-2xl w-full shadow-2xl overflow-hidden my-8">
+      <div class="px-6 py-4 border-b border-[#383838] flex items-center justify-between bg-[#1c1c1c] text-white">
         <div>
           <h2 class="text-lg font-bold flex items-center gap-2">
             <span>Google Drive (.DOCX Auto-Upload)</span>
-            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#FCC265]/20 text-[#FCC265] border border-[#FCC265]/50">
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#FB5F08]/15 text-[#FB5F08] border border-[#FB5F08]/40">
               <i data-lucide="lock" class="w-3 h-3"></i>
               <span>Terkunci</span>
             </span>
           </h2>
-          <p class="text-xs text-neutral-300">Hanya file output .DOCX yang diunggah ke Google Drive; foto tetap tersimpan lokal di perangkat</p>
+          <p class="text-xs text-neutral-400">Hanya file output .DOCX yang diunggah ke Google Drive; foto tetap tersimpan lokal di perangkat</p>
         </div>
-        <button type="button" onclick="closeModal('cloudModal')" class="p-1.5 rounded-lg text-neutral-300 hover:text-white hover:bg-white/10">
+        <button type="button" onclick="closeModal('cloudModal')" class="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-[#242424]">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
       <div class="p-6 space-y-5 max-h-[82vh] overflow-y-auto">
         <!-- Tab Switcher -->
-        <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-neutral-100 dark:bg-[#1b1b1b] border border-neutral-200 dark:border-[#3a3a3a]">
+        <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[#1c1c1c] border border-[#383838]">
           <button type="button" onclick="switchCloudTab('gdrive')" id="tabBtn-gdrive" class="cloud-tab-btn py-2 px-3 rounded-lg text-xs sm:text-sm font-bold transition">
             Google Drive (.DOCX)
           </button>
@@ -346,69 +303,69 @@
 
         <!-- PANEL 1: GOOGLE DRIVE (KHUSUS OUTPUT DOCX) -->
         <div id="cloudPanel-gdrive" class="cloud-panel space-y-4">
-          <div class="p-3.5 rounded-xl bg-[#FCC265]/20 dark:bg-[#FCC265]/10 border border-[#FCC265] text-xs text-[#242424] dark:text-neutral-200 space-y-1.5">
-            <p class="font-bold text-[#242424] dark:text-[#FCC265] flex items-center gap-1.5">
-              <i data-lucide="shield-check" class="w-4 h-4 text-[#FB5F08]"></i>
+          <div class="p-3.5 rounded-xl bg-[#1c1c1c] border border-[#FB5F08]/40 text-xs text-neutral-200 space-y-1.5">
+            <p class="font-bold text-[#FB5F08] flex items-center gap-1.5">
+              <i data-lucide="shield-check" class="w-4 h-4"></i>
               <span>Kebijakan Sinkronisasi: Hanya File Output .DOCX</span>
             </p>
-            <p class="leading-relaxed">
+            <p class="leading-relaxed text-neutral-300">
               Foto yang diunggah atau di-paste tidak dikirim ke Google Drive sebagai file gambar terpisah. Jika opsi <strong>Auto-Upload File .DOCX</strong> diaktifkan (ON), aplikasi akan otomatis membuat dan memperbarui dokumen <code>.docx</code> hasil laporan ke Google Drive Anda.
             </p>
           </div>
 
           <!-- Kartu Status Akun Gmail Terhubung -->
-          <div id="gdriveUserProfileCard" class="hidden p-3.5 rounded-xl bg-[#242424] border border-[#FCC265]/50 text-white flex items-center justify-between gap-3">
+          <div id="gdriveUserProfileCard" class="hidden p-3.5 rounded-xl bg-[#1c1c1c] border border-[#FB5F08]/50 text-white flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
-              <img id="gdriveUserAvatar" src="" alt="Avatar Gmail" class="w-10 h-10 rounded-full border border-[#FCC265] object-cover hidden" />
+              <img id="gdriveUserAvatar" src="" alt="Avatar Gmail" class="w-10 h-10 rounded-full border border-[#FB5F08] object-cover hidden" />
               <div id="gdriveUserInitial" class="w-10 h-10 rounded-full bg-[#FB5F08] text-white font-bold flex items-center justify-center text-sm shrink-0">G</div>
               <div class="min-w-0">
                 <p id="gdriveUserName" class="text-sm font-bold text-white truncate">Akun Google Terhubung</p>
-                <p id="gdriveUserEmail" class="text-xs text-[#FCC265] truncate">user@gmail.com</p>
+                <p id="gdriveUserEmail" class="text-xs text-[#FB5F08] truncate">user@gmail.com</p>
               </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" onclick="signInWithGoogleGmail()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/10 border border-white/15 text-white hover:bg-white/20">
+              <button type="button" onclick="signInWithGoogleGmail()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#242424] border border-[#383838] text-white hover:border-[#FB5F08]">
                 Ganti Akun
               </button>
-              <button type="button" onclick="signOutGoogleDrive()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#FB5F08]/20 border border-[#FB5F08] text-[#FCC265] hover:bg-[#FB5F08] hover:text-white">
+              <button type="button" onclick="signOutGoogleDrive()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#FB5F08]/15 border border-[#FB5F08] text-[#FB5F08] hover:bg-[#FB5F08] hover:text-white">
                 Keluar
               </button>
             </div>
           </div>
 
           <!-- Toggle ON/OFF Auto-Upload .DOCX ke Google Drive -->
-          <div class="p-4 rounded-xl bg-neutral-50 dark:bg-[#1b1b1b] border border-neutral-200 dark:border-[#3a3a3a] space-y-3">
+          <div class="p-4 rounded-xl bg-[#1c1c1c] border border-[#383838] space-y-3">
             <div class="flex items-center justify-between gap-3">
               <div>
-                <p class="text-xs sm:text-sm font-bold text-[#242424] dark:text-white flex items-center gap-1.5">
+                <p class="text-xs sm:text-sm font-bold text-white flex items-center gap-1.5">
                   <i data-lucide="zap" class="w-4 h-4 text-[#FB5F08]"></i>
                   <span>Auto-Upload File .DOCX ke Google Drive</span>
                 </p>
-                <p class="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">
+                <p class="text-[11px] text-neutral-400 mt-0.5">
                   Otomatis menyusun &amp; mengunggah file output <code>.docx</code> ke Google Drive setiap kali ada perubahan data atau foto.
                 </p>
               </div>
               <label class="inline-flex items-center gap-2.5 cursor-pointer shrink-0 select-none">
-                <span id="modalAutoDocxStateLabel" class="text-xs font-extrabold text-neutral-500 dark:text-neutral-400">OFF</span>
+                <span id="modalAutoDocxStateLabel" class="text-xs font-extrabold text-neutral-400">OFF</span>
                 <span class="relative inline-flex items-center">
                   <input type="checkbox" id="gdriveAutoExportCheckbox" onchange="toggleAutoExportDocxGDrive(this.checked)" class="sr-only peer" />
-                  <span class="w-11 h-6 bg-neutral-300 dark:bg-[#3a3a3a] rounded-full peer peer-checked:bg-[#FB5F08] transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></span>
+                  <span class="w-11 h-6 bg-[#383838] rounded-full peer peer-checked:bg-[#FB5F08] transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></span>
                 </span>
               </label>
             </div>
 
-            <div id="gdriveAutoExportStatusRow" class="hidden pt-2.5 border-t border-neutral-200 dark:border-[#3a3a3a] flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span id="gdriveAutoExportStatusText" class="text-[#FB5F08] dark:text-[#FCC265] font-semibold">Siap auto-upload .DOCX</span>
+            <div id="gdriveAutoExportStatusRow" class="hidden pt-2.5 border-t border-[#383838] flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span id="gdriveAutoExportStatusText" class="text-[#FB5F08] font-semibold">Siap auto-upload .DOCX</span>
               <div class="flex items-center gap-2">
                 <button type="button" onclick="runAutoExportDocxToGDrive(true)" class="px-2.5 py-1 rounded-lg bg-[#FB5F08] hover:bg-[#e05204] text-white font-bold">
                   Upload .DOCX Sekarang
                 </button>
-                <button type="button" onclick="resetTrackedGDriveDocxFile()" class="px-2.5 py-1 rounded-lg border border-neutral-300 dark:border-[#3a3a3a] text-[#242424] dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-[#2c2c2c] font-semibold" title="Buat file .DOCX baru terpisah pada upload berikutnya">
+                <button type="button" onclick="resetTrackedGDriveDocxFile()" class="px-2.5 py-1 rounded-lg border border-[#383838] bg-[#242424] text-neutral-200 hover:border-[#FB5F08] font-semibold" title="Buat file .DOCX baru terpisah pada upload berikutnya">
                   File Baru
                 </button>
-                <a id="gdriveAutoExportModalLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#242424] hover:bg-black text-[#FCC265] font-bold">
+                <a id="gdriveAutoExportModalLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#242424] border border-[#383838] hover:border-[#FB5F08] text-white font-bold">
                   <span>Buka File</span>
-                  <i data-lucide="external-link" class="w-3 h-3"></i>
+                  <i data-lucide="external-link" class="w-3 h-3 text-[#FB5F08]"></i>
                 </a>
               </div>
             </div>
@@ -417,32 +374,32 @@
           <div class="space-y-3">
             <div>
               <div class="flex items-center justify-between mb-1">
-                <label class="block text-xs font-semibold uppercase tracking-wider text-neutral-600 dark:text-neutral-300">Google OAuth 2.0 Web Client ID</label>
-                <span class="inline-flex items-center gap-1 text-[11px] font-bold text-[#FB5F08] dark:text-[#FCC265]">
+                <label class="block text-xs font-semibold uppercase tracking-wider text-neutral-400">Google OAuth 2.0 Web Client ID</label>
+                <span class="inline-flex items-center gap-1 text-[11px] font-bold text-[#FB5F08]">
                   <i data-lucide="lock" class="w-3 h-3"></i>
                   <span>Konfigurasi Terkunci</span>
                 </span>
               </div>
-              <input type="text" id="gdriveClientId" value="137191690726-g7p2h7i709il1n6sgjkcpkrfb73e45st.apps.googleusercontent.com" readonly class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 dark:border-[#3a3a3a] bg-neutral-100 dark:bg-[#1b1b1b] text-neutral-600 dark:text-neutral-300 text-xs sm:text-sm font-mono cursor-not-allowed select-all outline-none" />
+              <input type="text" id="gdriveClientId" value="137191690726-g7p2h7i709il1n6sgjkcpkrfb73e45st.apps.googleusercontent.com" readonly class="w-full px-3.5 py-2.5 rounded-xl border border-[#383838] bg-[#1c1c1c] text-neutral-400 text-xs sm:text-sm font-mono cursor-not-allowed select-all outline-none" />
             </div>
             <div>
               <div class="flex items-center justify-between mb-1">
-                <label class="block text-xs font-semibold uppercase tracking-wider text-neutral-600 dark:text-neutral-300">Folder Tujuan .DOCX di Google Drive</label>
-                <span class="inline-flex items-center gap-1 text-[11px] font-bold text-[#FB5F08] dark:text-[#FCC265]">
+                <label class="block text-xs font-semibold uppercase tracking-wider text-neutral-400">Folder Tujuan .DOCX di Google Drive</label>
+                <span class="inline-flex items-center gap-1 text-[11px] font-bold text-[#FB5F08]">
                   <i data-lucide="lock" class="w-3 h-3"></i>
                   <span>Terkunci</span>
                 </span>
               </div>
-              <input type="text" id="gdriveFolderName" value="Dokumentasi_Pekerjaan_DocuWork" readonly class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 dark:border-[#3a3a3a] bg-neutral-100 dark:bg-[#1b1b1b] text-neutral-600 dark:text-neutral-300 text-sm font-medium cursor-not-allowed outline-none" />
+              <input type="text" id="gdriveFolderName" value="Dokumentasi_Pekerjaan_DocuWork" readonly class="w-full px-3.5 py-2.5 rounded-xl border border-[#383838] bg-[#1c1c1c] text-neutral-400 text-sm font-medium cursor-not-allowed outline-none" />
             </div>
           </div>
 
           <div class="flex flex-wrap items-center gap-2.5 pt-1">
-            <button type="button" onclick="signInWithGoogleGmail()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold bg-[#242424] hover:bg-black text-[#FCC265] border border-[#FCC265]/40 shadow-sm">
-              <i data-lucide="log-in" class="w-4 h-4"></i>
+            <button type="button" onclick="signInWithGoogleGmail()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold bg-[#1c1c1c] hover:border-[#FB5F08] text-white border border-[#383838] shadow-sm transition">
+              <i data-lucide="log-in" class="w-4 h-4 text-[#FB5F08]"></i>
               <span>Hubungkan Akun Google Drive</span>
             </button>
-            <button type="button" onclick="exportDocxToGoogleDrive()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold bg-[#FB5F08] hover:bg-[#e05204] text-white shadow-sm">
+            <button type="button" onclick="exportDocxToGoogleDrive()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold bg-[#FB5F08] hover:bg-[#e05204] text-white shadow-sm transition">
               <i data-lucide="file-up" class="w-4 h-4"></i>
               <span>Upload Output .DOCX Sekarang</span>
             </button>
@@ -451,17 +408,17 @@
 
         <!-- PANEL 2: CACHE LOKAL & ARSIP JSON -->
         <div id="cloudPanel-local" class="cloud-panel hidden space-y-4">
-          <div class="p-4 rounded-xl bg-neutral-50 dark:bg-[#1b1b1b] border border-neutral-200 dark:border-[#3a3a3a] text-sm text-[#242424] dark:text-neutral-200 space-y-2">
-            <div class="font-bold flex items-center gap-2">
+          <div class="p-4 rounded-xl bg-[#1c1c1c] border border-[#383838] text-sm text-neutral-200 space-y-2">
+            <div class="font-bold flex items-center gap-2 text-white">
               <i data-lucide="database" class="w-4 h-4 text-[#FB5F08]"></i>
               <span>Penyimpanan Cadangan Browser (IndexedDB)</span>
             </div>
-            <p class="text-xs leading-relaxed opacity-90">
+            <p class="text-xs leading-relaxed text-neutral-300">
               Seluruh foto beserta metadata EXIF / Timemark (tanggal, waktu, lokasi, dan koordinat GPS) disimpan secara lokal di IndexedDB browser Anda tanpa dikirim ke Google Drive. Anda dapat mengunduh cadangan struktur data dalam format <code>.JSON</code>.
             </p>
           </div>
           <div class="flex justify-end">
-            <button type="button" onclick="downloadBackupBundle()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#242424] hover:bg-black text-[#FCC265] shadow-sm">
+            <button type="button" onclick="downloadBackupBundle()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#FB5F08] hover:bg-[#e05204] text-white shadow-sm">
               <i data-lucide="archive" class="w-4 h-4"></i>
               <span>Unduh Cadangan .JSON</span>
             </button>
@@ -472,14 +429,14 @@
   </div>
 
   <!-- ==================== MODAL 3: EXPORT KE DOCX ==================== -->
-  <div id="exportModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4 overflow-y-auto">
-    <div class="bg-white dark:bg-[#242424] rounded-2xl border border-neutral-200 dark:border-[#3a3a3a] max-w-2xl w-full shadow-2xl overflow-hidden my-8">
-      <div class="px-6 py-4 border-b border-neutral-200 dark:border-[#3a3a3a] flex items-center justify-between bg-[#242424] text-white">
+  <div id="exportModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-[#242424] rounded-2xl border border-[#383838] max-w-2xl w-full shadow-2xl overflow-hidden my-8">
+      <div class="px-6 py-4 border-b border-[#383838] flex items-center justify-between bg-[#1c1c1c] text-white">
         <div>
           <h2 class="text-lg font-bold">Konfigurasi &amp; Export Laporan (.DOCX)</h2>
-          <p class="text-xs text-neutral-300">Atur kop laporan, format tabel, ukuran kertas, atau export langsung ke Google Drive</p>
+          <p class="text-xs text-neutral-400">Atur kop laporan, format tabel, ukuran kertas, atau export langsung ke Google Drive</p>
         </div>
-        <button type="button" onclick="closeModal('exportModal')" class="p-1.5 rounded-lg text-neutral-300 hover:text-white hover:bg-white/10">
+        <button type="button" onclick="closeModal('exportModal')" class="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-[#242424]">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
@@ -488,30 +445,30 @@
         <!-- Informasi Header Dokumen -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold uppercase tracking-wider text-neutral-600 dark:text-neutral-300 mb-1">Judul Utama Laporan <span class="font-normal lowercase text-neutral-400">(opsional)</span></label>
-            <input type="text" id="expDocTitle" value="" placeholder="Kosongkan jika tidak memerlukan judul utama di atas halaman" oninput="syncExportConfigFromForm()" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 dark:border-[#3a3a3a] bg-white dark:bg-[#1b1b1b] text-sm font-semibold outline-none focus:ring-2 focus:ring-[#FB5F08]" />
+            <label class="block text-xs font-semibold uppercase tracking-wider text-neutral-300 mb-1">Judul Utama Laporan <span class="font-normal lowercase text-neutral-400">(opsional)</span></label>
+            <input type="text" id="expDocTitle" value="" placeholder="Kosongkan jika tidak memerlukan judul utama di atas halaman" oninput="syncExportConfigFromForm()" class="w-full px-3.5 py-2.5 rounded-xl border border-[#383838] bg-[#1c1c1c] text-white text-sm font-semibold outline-none focus:ring-2 focus:ring-[#FB5F08]" />
           </div>
           <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold uppercase tracking-wider text-neutral-600 dark:text-neutral-300 mb-1">Subjudul / Nama Instansi <span class="font-normal lowercase text-neutral-400">(opsional)</span></label>
-            <input type="text" id="expSubtitle" placeholder="Kosongkan jika tidak diperlukan" oninput="syncExportConfigFromForm()" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 dark:border-[#3a3a3a] bg-white dark:bg-[#1b1b1b] text-sm outline-none focus:ring-2 focus:ring-[#FB5F08]" />
+            <label class="block text-xs font-semibold uppercase tracking-wider text-neutral-300 mb-1">Subjudul / Nama Instansi <span class="font-normal lowercase text-neutral-400">(opsional)</span></label>
+            <input type="text" id="expSubtitle" placeholder="Kosongkan jika tidak diperlukan" oninput="syncExportConfigFromForm()" class="w-full px-3.5 py-2.5 rounded-xl border border-[#383838] bg-[#1c1c1c] text-white text-sm outline-none focus:ring-2 focus:ring-[#FB5F08]" />
           </div>
           <div>
-            <label class="block text-xs font-semibold uppercase tracking-wider text-neutral-600 dark:text-neutral-300 mb-1">Nama Penyusun / PIC <span class="font-normal lowercase text-neutral-400">(opsional)</span></label>
-            <input type="text" id="expPicName" placeholder="Contoh: Tim Teknis Area NTB" oninput="syncExportConfigFromForm()" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 dark:border-[#3a3a3a] bg-white dark:bg-[#1b1b1b] text-sm outline-none focus:ring-2 focus:ring-[#FB5F08]" />
+            <label class="block text-xs font-semibold uppercase tracking-wider text-neutral-300 mb-1">Nama Penyusun / PIC <span class="font-normal lowercase text-neutral-400">(opsional)</span></label>
+            <input type="text" id="expPicName" placeholder="Contoh: Tim Teknis Area NTB" oninput="syncExportConfigFromForm()" class="w-full px-3.5 py-2.5 rounded-xl border border-[#383838] bg-[#1c1c1c] text-white text-sm outline-none focus:ring-2 focus:ring-[#FB5F08]" />
           </div>
           <div>
-            <label class="block text-xs font-semibold uppercase tracking-wider text-neutral-600 dark:text-neutral-300 mb-1">Nama Site / Lokasi Utama</label>
-            <input type="text" id="expPeriodLoc" placeholder="Contoh: Nama Site" oninput="syncExportConfigFromForm()" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 dark:border-[#3a3a3a] bg-white dark:bg-[#1b1b1b] text-sm outline-none focus:ring-2 focus:ring-[#FB5F08]" />
+            <label class="block text-xs font-semibold uppercase tracking-wider text-neutral-300 mb-1">Nama Site / Lokasi Utama</label>
+            <input type="text" id="expPeriodLoc" placeholder="Contoh: Nama Site" oninput="syncExportConfigFromForm()" class="w-full px-3.5 py-2.5 rounded-xl border border-[#383838] bg-[#1c1c1c] text-white text-sm outline-none focus:ring-2 focus:ring-[#FB5F08]" />
           </div>
           <div>
-            <label class="block text-xs font-semibold uppercase tracking-wider text-neutral-600 dark:text-neutral-300 mb-1">Ukuran Kertas Dokumen</label>
-            <select id="expPaperSize" onchange="syncExportConfigFromForm()" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 dark:border-[#3a3a3a] bg-white dark:bg-[#1b1b1b] text-sm outline-none focus:ring-2 focus:ring-[#FB5F08]">
+            <label class="block text-xs font-semibold uppercase tracking-wider text-neutral-300 mb-1">Ukuran Kertas Dokumen</label>
+            <select id="expPaperSize" onchange="syncExportConfigFromForm()" class="w-full px-3.5 py-2.5 rounded-xl border border-[#383838] bg-[#1c1c1c] text-white text-sm outline-none focus:ring-2 focus:ring-[#FB5F08]">
               <option value="A4">Kertas A4 (210 mm x 297 mm)</option>
               <option value="F4">Kertas F4 / Folio (215 mm x 330 mm)</option>
             </select>
           </div>
           <div class="flex flex-col justify-center gap-2 pt-1">
-            <label class="inline-flex items-center gap-2.5 cursor-pointer text-xs sm:text-sm font-medium text-[#242424] dark:text-neutral-200">
+            <label class="inline-flex items-center gap-2.5 cursor-pointer text-xs sm:text-sm font-medium text-neutral-200">
               <input type="checkbox" id="expShowTimestamp" onchange="syncExportConfigFromForm()" class="w-4 h-4 rounded accent-[#FB5F08] focus:ring-[#FB5F08]" />
               <span>Sertakan Waktu di Baris Keterangan</span>
             </label>
@@ -520,44 +477,44 @@
 
         <!-- 3 Pilihan Format Layout Tabel DOCX -->
         <div class="space-y-2.5">
-          <label class="block text-xs font-semibold uppercase tracking-wider text-neutral-600 dark:text-neutral-300">Pilih Format Layout Tabel DOCX (Garis Tabel Normal)</label>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-neutral-300">Pilih Format Layout Tabel DOCX (Garis Tabel Normal)</label>
 
           <!-- Opsi 1 -->
-          <label class="flex items-start gap-3.5 p-3.5 rounded-xl border-2 border-neutral-200 dark:border-[#3a3a3a] hover:border-[#FB5F08] cursor-pointer transition has-[:checked]:border-[#FB5F08] has-[:checked]:bg-[#FB5F08]/10">
+          <label class="flex items-start gap-3.5 p-3.5 rounded-xl border-2 border-[#383838] bg-[#1c1c1c] hover:border-[#FB5F08] cursor-pointer transition has-[:checked]:border-[#FB5F08] has-[:checked]:bg-[#FB5F08]/10">
             <input type="radio" name="docxLayoutOption" value="gridSplitRow" checked onchange="syncExportConfigFromForm()" class="mt-1 w-4 h-4 accent-[#FB5F08] focus:ring-[#FB5F08]" />
             <div class="flex-1">
               <div class="flex items-center justify-between">
-                <span class="text-sm font-bold text-[#242424] dark:text-white">Opsi 1 — Grid 2 Kolom (Baris Foto &amp; Baris Keterangan Terpisah)</span>
+                <span class="text-sm font-bold text-white">Opsi 1 — Grid 2 Kolom (Baris Foto &amp; Baris Keterangan Terpisah)</span>
                 <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-[#FB5F08] text-white">Utama</span>
               </div>
-              <p class="text-xs text-neutral-500 dark:text-neutral-400 mt-1">Data kegiatan di luar tabel (atas kiri), Nama Site di atas tengah tabel, 2 foto berdampingan pada baris atas, dan baris keterangan terpisah di bawahnya.</p>
+              <p class="text-xs text-neutral-400 mt-1">Data kegiatan di luar tabel (atas kiri), Nama Site di atas tengah tabel, 2 foto berdampingan pada baris atas, dan baris keterangan terpisah di bawahnya.</p>
             </div>
           </label>
 
           <!-- Opsi 2 -->
-          <label class="flex items-start gap-3.5 p-3.5 rounded-xl border-2 border-neutral-200 dark:border-[#3a3a3a] hover:border-[#FB5F08] cursor-pointer transition has-[:checked]:border-[#FB5F08] has-[:checked]:bg-[#FB5F08]/10">
+          <label class="flex items-start gap-3.5 p-3.5 rounded-xl border-2 border-[#383838] bg-[#1c1c1c] hover:border-[#FB5F08] cursor-pointer transition has-[:checked]:border-[#FB5F08] has-[:checked]:bg-[#FB5F08]/10">
             <input type="radio" name="docxLayoutOption" value="split2col" onchange="syncExportConfigFromForm()" class="mt-1 w-4 h-4 accent-[#FB5F08] focus:ring-[#FB5F08]" />
             <div class="flex-1">
-              <span class="text-sm font-bold text-[#242424] dark:text-white">Opsi 2 — Tabel 2 Kolom (Foto Kiri | Keterangan Kanan)</span>
-              <p class="text-xs text-neutral-500 dark:text-neutral-400 mt-1">Kolom kiri berisi foto dokumentasi dan kolom kanan berisi keterangan foto secara bersih tanpa teks otomatis.</p>
+              <span class="text-sm font-bold text-white">Opsi 2 — Tabel 2 Kolom (Foto Kiri | Keterangan Kanan)</span>
+              <p class="text-xs text-neutral-400 mt-1">Kolom kiri berisi foto dokumentasi dan kolom kanan berisi keterangan foto secara bersih tanpa teks otomatis.</p>
             </div>
           </label>
 
           <!-- Opsi 3 -->
-          <label class="flex items-start gap-3.5 p-3.5 rounded-xl border-2 border-neutral-200 dark:border-[#3a3a3a] hover:border-[#FB5F08] cursor-pointer transition has-[:checked]:border-[#FB5F08] has-[:checked]:bg-[#FB5F08]/10">
+          <label class="flex items-start gap-3.5 p-3.5 rounded-xl border-2 border-[#383838] bg-[#1c1c1c] hover:border-[#FB5F08] cursor-pointer transition has-[:checked]:border-[#FB5F08] has-[:checked]:bg-[#FB5F08]/10">
             <input type="radio" name="docxLayoutOption" value="chronological" onchange="syncExportConfigFromForm()" class="mt-1 w-4 h-4 accent-[#FB5F08] focus:ring-[#FB5F08]" />
             <div class="flex-1">
-              <span class="text-sm font-bold text-[#242424] dark:text-white">Opsi 3 — Tabel Log 3 Kolom (No | Foto | Keterangan)</span>
-              <p class="text-xs text-neutral-500 dark:text-neutral-400 mt-1">Setiap baris menampilkan nomor urut, foto dokumentasi, dan kolom keterangan foto secara terpisah.</p>
+              <span class="text-sm font-bold text-white">Opsi 3 — Tabel Log 3 Kolom (No | Foto | Keterangan)</span>
+              <p class="text-xs text-neutral-400 mt-1">Setiap baris menampilkan nomor urut, foto dokumentasi, dan kolom keterangan foto secara terpisah.</p>
             </div>
           </label>
         </div>
 
         <!-- Banner Hasil Export ke Cloud Drive -->
-        <div id="docxCloudResultBanner" class="hidden p-3.5 rounded-xl bg-[#242424] border border-[#FCC265] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div id="docxCloudResultBanner" class="hidden p-3.5 rounded-xl bg-[#1c1c1c] border border-[#FB5F08] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div class="text-xs text-white">
-            <p id="docxCloudResultTitle" class="font-bold text-[#FCC265]">File .DOCX berhasil disimpan ke Google Drive!</p>
-            <p id="docxCloudResultSub" class="opacity-85 mt-0.5"></p>
+            <p id="docxCloudResultTitle" class="font-bold text-[#FB5F08]">File .DOCX berhasil disimpan ke Google Drive!</p>
+            <p id="docxCloudResultSub" class="text-neutral-300 mt-0.5"></p>
           </div>
           <a id="docxCloudResultLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#FB5F08] hover:bg-[#e05204] text-white shrink-0">
             <span>Buka di Google Drive</span>
@@ -566,30 +523,30 @@
         </div>
 
         <!-- Opsi Export Langsung ke Cloud Drive -->
-        <div class="p-3.5 rounded-xl bg-neutral-50 dark:bg-[#1b1b1b] border border-neutral-200 dark:border-[#3a3a3a] space-y-2.5">
+        <div class="p-3.5 rounded-xl bg-[#1c1c1c] border border-[#383838] space-y-2.5">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold uppercase tracking-wider text-[#242424] dark:text-neutral-200">Upload Hasil Output (.DOCX) ke Google Drive</span>
-            <span id="exportGmailStatusHint" class="text-[11px] font-bold text-[#FB5F08] dark:text-[#FCC265]">Hanya File .DOCX</span>
+            <span class="text-xs font-bold uppercase tracking-wider text-neutral-200">Upload Hasil Output (.DOCX) ke Google Drive</span>
+            <span id="exportGmailStatusHint" class="text-[11px] font-bold text-[#FB5F08]">Hanya File .DOCX</span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <button type="button" id="exportGdriveDocxBtn" onclick="exportDocxToGoogleDrive()" class="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-bold bg-[#242424] hover:bg-black text-[#FCC265] border border-[#FCC265]/40 shadow-sm transition">
-              <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+            <button type="button" id="exportGdriveDocxBtn" onclick="exportDocxToGoogleDrive()" class="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-bold bg-[#242424] hover:border-[#FB5F08] text-white border border-[#383838] shadow-sm transition">
+              <i data-lucide="cloud-upload" class="w-4 h-4 text-[#FB5F08]"></i>
               <span>Upload .DOCX ke Google Drive</span>
             </button>
-            <button type="button" id="shareDriveDocxBtn" onclick="shareDocxToNativeDrive()" class="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-bold bg-[#FCC265] hover:bg-[#f5b449] text-[#242424] shadow-sm transition" title="Simpan ke aplikasi Google Drive bawaan HP Android / PC">
-              <i data-lucide="share-2" class="w-4 h-4"></i>
+            <button type="button" id="shareDriveDocxBtn" onclick="shareDocxToNativeDrive()" class="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-bold bg-[#242424] hover:border-[#FB5F08] text-white border border-[#383838] shadow-sm transition" title="Simpan ke aplikasi Google Drive bawaan HP Android / PC">
+              <i data-lucide="share-2" class="w-4 h-4 text-[#FB5F08]"></i>
               <span>Drive HP (Share)</span>
             </button>
           </div>
         </div>
 
-        <div class="pt-2 flex flex-wrap items-center justify-between gap-2.5 border-t border-neutral-200 dark:border-[#3a3a3a]">
-          <button type="button" onclick="closeModal('exportModal'); openPreviewOutputModal();" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold border border-[#FCC265] bg-[#FCC265]/25 dark:bg-[#FCC265]/15 text-[#242424] dark:text-[#FCC265] hover:bg-[#FCC265]/40">
+        <div class="pt-2 flex flex-wrap items-center justify-between gap-2.5 border-t border-[#383838]">
+          <button type="button" onclick="closeModal('exportModal'); openPreviewOutputModal();" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold border border-[#383838] bg-[#1c1c1c] text-white hover:border-[#FB5F08]">
             <i data-lucide="eye" class="w-4 h-4 text-[#FB5F08]"></i>
             <span>Preview Output Dulu</span>
           </button>
           <div class="flex items-center gap-2.5">
-            <button type="button" onclick="closeModal('exportModal')" class="px-4 py-2.5 rounded-xl text-sm font-semibold border border-neutral-300 dark:border-[#3a3a3a] text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-[#2c2c2c]">Batal</button>
+            <button type="button" onclick="closeModal('exportModal')" class="px-4 py-2.5 rounded-xl text-sm font-semibold border border-[#383838] bg-[#1c1c1c] text-neutral-300 hover:text-white">Batal</button>
             <button type="submit" id="generateDocxBtn" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold bg-[#FB5F08] hover:bg-[#e05204] text-white shadow-md shadow-[#FB5F08]/25">
               <i data-lucide="file-down" class="w-4 h-4"></i>
               <span>Download .DOCX</span>
@@ -604,46 +561,46 @@
   <div id="lightboxModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/90 backdrop-blur-md p-4">
     <div class="max-w-4xl w-full flex flex-col items-center gap-4">
       <div class="w-full flex items-center justify-between text-white">
-        <div class="text-sm font-medium text-[#FCC265]" id="lightboxMeta"></div>
-        <button type="button" onclick="closeModal('lightboxModal')" class="p-2 rounded-xl bg-white/10 hover:bg-[#FB5F08] text-white transition">
+        <div class="text-sm font-medium text-[#FB5F08]" id="lightboxMeta"></div>
+        <button type="button" onclick="closeModal('lightboxModal')" class="p-2 rounded-xl bg-[#242424] hover:bg-[#FB5F08] text-white border border-[#383838] transition">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <img id="lightboxImg" src="" alt="Preview Foto" class="max-h-[75vh] w-auto rounded-2xl shadow-2xl border border-[#FCC265]/30 object-contain" />
+      <img id="lightboxImg" src="" alt="Preview Foto" class="max-h-[75vh] w-auto rounded-2xl shadow-2xl border border-[#383838] object-contain" />
       <p id="lightboxCaption" class="text-center text-sm sm:text-base text-white font-medium max-w-2xl"></p>
     </div>
   </div>
 
   <!-- ==================== MODAL 5: KONFIRMASI HAPUS ==================== -->
-  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
-    <div class="bg-white dark:bg-[#242424] rounded-2xl border border-neutral-200 dark:border-[#3a3a3a] max-w-md w-full p-6 shadow-2xl space-y-4">
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-[#242424] rounded-2xl border border-[#383838] max-w-md w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center gap-3 text-[#FB5F08]">
         <div class="w-10 h-10 rounded-xl bg-[#FB5F08]/15 flex items-center justify-center">
           <i data-lucide="alert-triangle" class="w-5 h-5"></i>
         </div>
-        <h3 id="confirmModalTitle" class="text-base font-bold text-[#242424] dark:text-white">Konfirmasi Hapus</h3>
+        <h3 id="confirmModalTitle" class="text-base font-bold text-white">Konfirmasi Hapus</h3>
       </div>
-      <p id="confirmModalMessage" class="text-sm text-neutral-600 dark:text-neutral-300">Apakah Anda yakin ingin menghapus item ini?</p>
+      <p id="confirmModalMessage" class="text-sm text-neutral-300">Apakah Anda yakin ingin menghapus item ini?</p>
       <div class="flex items-center justify-end gap-2.5 pt-2">
-        <button type="button" onclick="closeModal('confirmModal')" class="px-4 py-2 rounded-xl text-sm font-semibold border border-neutral-300 dark:border-[#3a3a3a] text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-[#2c2c2c]">Batal</button>
+        <button type="button" onclick="closeModal('confirmModal')" class="px-4 py-2 rounded-xl text-sm font-semibold border border-[#383838] bg-[#1c1c1c] text-neutral-300 hover:text-white">Batal</button>
         <button type="button" id="confirmModalOkBtn" class="px-4 py-2 rounded-xl text-sm font-bold bg-[#FB5F08] hover:bg-[#e05204] text-white">Ya, Hapus</button>
       </div>
     </div>
   </div>
 
   <!-- ==================== MODAL 6: INTERACTIVE DOCUMENT PREVIEW OUTPUT ==================== -->
-  <div id="previewOutputModal" class="fixed inset-0 z-50 hidden flex-col bg-[#1a1a1a]/95 backdrop-blur-md">
+  <div id="previewOutputModal" class="fixed inset-0 z-50 hidden flex-col bg-[#242424]/95 backdrop-blur-md">
     <!-- Toolbar Interaktif Atas -->
-    <div class="bg-[#242424] border-b border-[#3a3a3a] px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 shrink-0 shadow-lg">
+    <div class="bg-[#1c1c1c] border-b border-[#383838] px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 shrink-0 shadow-lg">
       <!-- Kiri: Judul & Pengalih Format Tabel -->
       <div class="flex flex-wrap items-center gap-2.5">
-        <div class="flex items-center gap-2 text-white pr-2 border-r border-white/15">
+        <div class="flex items-center gap-2 text-white pr-2 border-r border-[#383838]">
           <i data-lucide="file-text" class="w-5 h-5 text-[#FB5F08]"></i>
           <span class="font-bold text-sm">Preview Output Dokumen</span>
         </div>
 
         <!-- Pengalih Format Tabel Live -->
-        <div class="inline-flex rounded-xl bg-[#1b1b1b] p-1 border border-[#3a3a3a]">
+        <div class="inline-flex rounded-xl bg-[#242424] p-1 border border-[#383838]">
           <button type="button" onclick="updatePreviewSetting('layout', 'gridSplitRow')" id="prevFmt-gridSplitRow" class="prev-fmt-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition">
             Grid 2 Kolom
           </button>
@@ -656,13 +613,13 @@
         </div>
 
         <!-- Pengalih Ukuran Kertas -->
-        <select id="prevPaperSelect" onchange="updatePreviewSetting('paperSize', this.value)" class="px-2.5 py-1.5 rounded-xl bg-[#1b1b1b] border border-[#3a3a3a] text-xs font-semibold text-neutral-200 outline-none focus:ring-2 focus:ring-[#FB5F08]">
+        <select id="prevPaperSelect" onchange="updatePreviewSetting('paperSize', this.value)" class="px-2.5 py-1.5 rounded-xl bg-[#242424] border border-[#383838] text-xs font-semibold text-neutral-200 outline-none focus:ring-2 focus:ring-[#FB5F08]">
           <option value="A4">Kertas A4 (210×297mm)</option>
           <option value="F4">Kertas F4 (215×330mm)</option>
         </select>
 
         <!-- Toggle Timestamp -->
-        <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#1b1b1b] border border-[#3a3a3a] text-xs font-medium text-neutral-200 cursor-pointer select-none">
+        <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#242424] border border-[#383838] text-xs font-medium text-neutral-200 cursor-pointer select-none">
           <input type="checkbox" id="prevToggleTimestamp" onchange="updatePreviewSetting('showTimestamp', this.checked)" class="rounded accent-[#FB5F08]" />
           <span>Waktu Keterangan</span>
         </label>
@@ -671,8 +628,8 @@
       <!-- Kanan: Kontrol Zoom, Cetak PDF, Google Drive, Download DOCX & Tutup -->
       <div class="flex flex-wrap items-center gap-2">
         <!-- Kontrol Zoom -->
-        <div class="inline-flex items-center gap-1 bg-[#1b1b1b] border border-[#3a3a3a] rounded-xl px-2 py-1 text-xs text-neutral-200">
-          <i data-lucide="zoom-in" class="w-3.5 h-3.5 text-[#FCC265]"></i>
+        <div class="inline-flex items-center gap-1 bg-[#242424] border border-[#383838] rounded-xl px-2 py-1 text-xs text-neutral-200">
+          <i data-lucide="zoom-in" class="w-3.5 h-3.5 text-[#FB5F08]"></i>
           <select id="prevZoomSelect" onchange="applyPreviewZoom(this.value)" class="bg-transparent font-semibold text-xs outline-none cursor-pointer">
             <option value="fit" class="bg-[#242424]">Fit Layar</option>
             <option value="0.5" class="bg-[#242424]">50%</option>
@@ -683,20 +640,20 @@
         </div>
 
         <!-- Edit Info Kop -->
-        <button type="button" onclick="closeModal('previewOutputModal'); openExportModal();" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#1b1b1b] hover:bg-black text-neutral-200 border border-[#3a3a3a] transition">
-          <i data-lucide="settings-2" class="w-3.5 h-3.5 text-[#FCC265]"></i>
+        <button type="button" onclick="closeModal('previewOutputModal'); openExportModal();" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#242424] hover:border-[#FB5F08] text-neutral-200 border border-[#383838] transition">
+          <i data-lucide="settings-2" class="w-3.5 h-3.5 text-[#FB5F08]"></i>
           <span class="hidden md:inline">Edit Kop</span>
         </button>
 
         <!-- Cetak / Save PDF -->
-        <button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#FCC265] hover:bg-[#f5b449] text-[#242424] transition">
-          <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+        <button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#242424] hover:border-[#FB5F08] text-white border border-[#383838] transition">
+          <i data-lucide="printer" class="w-3.5 h-3.5 text-[#FB5F08]"></i>
           <span>Cetak / PDF</span>
         </button>
 
         <!-- Simpan DOCX ke Google Drive (Gmail) -->
-        <button type="button" id="previewGdriveDocxBtn" onclick="exportDocxToGoogleDrive()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#1b1b1b] hover:bg-black text-[#FCC265] border border-[#FCC265]/40 shadow-md transition">
-          <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+        <button type="button" id="previewGdriveDocxBtn" onclick="exportDocxToGoogleDrive()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#242424] hover:border-[#FB5F08] text-white border border-[#383838] shadow-md transition">
+          <i data-lucide="cloud-upload" class="w-4 h-4 text-[#FB5F08]"></i>
           <span>Upload .DOCX ke Drive</span>
         </button>
 
@@ -707,14 +664,14 @@
         </button>
 
         <!-- Tutup Modal -->
-        <button type="button" onclick="closeModal('previewOutputModal')" class="p-1.5 rounded-xl bg-[#1b1b1b] hover:bg-[#FB5F08] text-neutral-300 hover:text-white transition" title="Tutup Preview">
+        <button type="button" onclick="closeModal('previewOutputModal')" class="p-1.5 rounded-xl bg-[#242424] hover:bg-[#FB5F08] text-neutral-300 hover:text-white border border-[#383838] transition" title="Tutup Preview">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
     </div>
 
     <!-- Workspace Area Lembaran Kertas -->
-    <div id="previewWorkspaceScroll" class="flex-1 overflow-auto p-4 sm:p-8 flex justify-center items-start bg-[#1b1b1b]/95">
+    <div id="previewWorkspaceScroll" class="flex-1 overflow-auto p-4 sm:p-8 flex justify-center items-start bg-[#161616]">
       <div id="previewZoomWrapper" class="origin-top transition-transform duration-200">
         <!-- Lembaran Kertas Putih Simulasi Dokumen -->
         <div id="printPaperArea" class="bg-white text-slate-900 shadow-2xl mx-auto transition-all duration-200" style="width: 210mm; min-height: 297mm; padding: 18mm 18mm 20mm 18mm; font-family: Calibri, 'Inter', sans-serif;">
@@ -779,18 +736,9 @@
 
     /**
      * ============================================================================
-     * 2. FUNGSI TEMA, JAM REALTIME, TOAST & UTILITAS
+     * 2. FUNGSI JAM REALTIME, TOAST & UTILITAS
      * ============================================================================
      */
-    function toggleDarkMode() {
-      const htmlEl = document.documentElement;
-      const isDark = htmlEl.classList.toggle('dark');
-      try {
-        localStorage.setItem('docuwork_theme', isDark ? 'dark' : 'light');
-      } catch (_) {}
-      if (window.lucide) window.lucide.createIcons();
-    }
-
     function escapeHtml(str) {
       if (str === null || str === undefined) return '';
       return String(str)
@@ -851,10 +799,10 @@
       if (!container) return;
 
       const palette = {
-        success: 'bg-[#242424] text-white border-[#FCC265]',
+        success: 'bg-[#1c1c1c] text-white border-[#FB5F08]',
         error: 'bg-[#FB5F08] text-white border-white/30',
-        warning: 'bg-[#FCC265] text-[#242424] border-[#242424]/20',
-        info: 'bg-[#242424] text-[#FCC265] border-[#3a3a3a]'
+        warning: 'bg-[#1c1c1c] text-white border-[#FB5F08]',
+        info: 'bg-[#1c1c1c] text-neutral-200 border-[#383838]'
       };
       const iconMap = {
         success: 'check-circle-2',
@@ -866,7 +814,7 @@
       const toast = document.createElement('div');
       toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-xl text-xs sm:text-sm font-semibold transition-all duration-300 ${palette[type] || palette.info}`;
       toast.innerHTML = `
-        <i data-lucide="${iconMap[type] || 'info'}" class="w-4 h-4 shrink-0 ${type === 'success' ? 'text-[#FCC265]' : ''}"></i>
+        <i data-lucide="${iconMap[type] || 'info'}" class="w-4 h-4 shrink-0 ${type === 'error' ? 'text-white' : 'text-[#FB5F08]'}"></i>
         <span class="flex-1 leading-snug">${escapeHtml(message)}</span>
       `;
       container.appendChild(toast);
@@ -992,7 +940,6 @@
         .map((l) => l.trim())
         .filter((l) => l.length > 1);
 
-      // 1. Deteksi Tanggal & Jam pada watermark Timemark / Conota
       const dmyRegex = /\b(\d{1,2})[./-](\d{1,2})[./-](20\d{2})\s+(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?\b/;
       const ymdRegex = /\b(20\d{2})[./-](\d{1,2})[./-](\d{1,2})\s+(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?\b/;
 
@@ -1025,7 +972,6 @@
         }
       }
 
-      // 2. Deteksi Koordinat GPS Desimal
       const decRegex = /(-?\d{1,2}\.\d{4,})\s*[,;\s]\s*(-?\d{2,3}\.\d{4,})/;
       const decMatch = cleanText.match(decRegex);
       if (decMatch) {
@@ -1038,7 +984,6 @@
         }
       }
 
-      // 3. Deteksi Koordinat UTM Conota / Timemark (contoh: "50S 401259 9051572 (±10m)")
       const utmRegex = /\b(\d{1,2})\s*([C-HJ-NP-X])\s+(\d{6,7})\s+(\d{7,8})\b/i;
       if (!parsed.gpsFormatted) {
         const utmMatch = cleanText.match(utmRegex);
@@ -1060,7 +1005,6 @@
         }
       }
 
-      // 4. Deteksi Ketinggian & Baris Lokasi / Alamat
       const altMatch = cleanText.match(/(?:Ketinggian|Altitude|Elevasi)\s*[:.]?\s*(\d+\s*m)/i);
       if (altMatch) {
         parsed.altitude = altMatch[1];
@@ -1452,12 +1396,12 @@
         const panel = document.getElementById(`cloudPanel-${t}`);
         if (!btn || !panel) return;
         if (t === tabName) {
-          btn.classList.add('bg-[#242424]', 'text-[#FCC265]', 'shadow-sm');
-          btn.classList.remove('text-neutral-600', 'dark:text-neutral-300');
+          btn.classList.add('bg-[#FB5F08]', 'text-white', 'shadow-sm');
+          btn.classList.remove('text-neutral-400');
           panel.classList.remove('hidden');
         } else {
-          btn.classList.remove('bg-[#242424]', 'text-[#FCC265]', 'shadow-sm');
-          btn.classList.add('text-neutral-600', 'dark:text-neutral-300');
+          btn.classList.remove('bg-[#FB5F08]', 'text-white', 'shadow-sm');
+          btn.classList.add('text-neutral-400');
           panel.classList.add('hidden');
         }
       });
@@ -1656,9 +1600,9 @@
           const timeStr = formatDateTimeRange(act.startTime, act.endTime);
 
           const metaChips = [
-            act.location ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FB5F08]/10 dark:bg-[#FB5F08]/20 text-[#FB5F08] dark:text-[#FCC265] border border-[#FB5F08]/30 text-xs font-semibold"><i data-lucide="map-pin" class="w-3.5 h-3.5"></i>${escapeHtml(act.location)}</span>` : '',
-            act.pic ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-neutral-100 dark:bg-[#2c2c2c] text-[#242424] dark:text-neutral-200 text-xs font-medium"><i data-lucide="user" class="w-3.5 h-3.5 text-[#FB5F08]"></i>${escapeHtml(act.pic)}</span>` : '',
-            timeStr ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-neutral-100 dark:bg-[#2c2c2c] text-[#242424] dark:text-neutral-200 text-xs font-medium"><i data-lucide="clock" class="w-3.5 h-3.5 text-[#FB5F08]"></i>${escapeHtml(timeStr)}</span>` : ''
+            act.location ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FB5F08]/15 text-[#FB5F08] border border-[#FB5F08]/40 text-xs font-semibold"><i data-lucide="map-pin" class="w-3.5 h-3.5"></i>${escapeHtml(act.location)}</span>` : '',
+            act.pic ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#242424] border border-[#383838] text-neutral-200 text-xs font-medium"><i data-lucide="user" class="w-3.5 h-3.5 text-[#FB5F08]"></i>${escapeHtml(act.pic)}</span>` : '',
+            timeStr ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#242424] border border-[#383838] text-neutral-200 text-xs font-medium"><i data-lucide="clock" class="w-3.5 h-3.5 text-[#FB5F08]"></i>${escapeHtml(timeStr)}</span>` : ''
           ]
             .filter(Boolean)
             .join('');
@@ -1671,56 +1615,56 @@
               const badgeHtml = meta.detectedViaTimemark
                 ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FB5F08] text-white shadow"><i data-lucide="scan-text" class="w-3 h-3"></i>OCR Timemark</span>`
                 : hasGps
-                  ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FCC265] text-[#242424] shadow"><i data-lucide="map-pin" class="w-3 h-3"></i>GPS EXIF</span>`
+                  ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FB5F08] text-white shadow"><i data-lucide="map-pin" class="w-3 h-3"></i>GPS EXIF</span>`
                   : photo.sourceType === 'paste-web'
-                    ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#242424] text-[#FCC265] border border-[#FCC265]/40 shadow"><i data-lucide="globe" class="w-3 h-3"></i>Paste Web</span>`
+                    ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#242424]/90 text-[#FB5F08] border border-[#FB5F08]/50 shadow"><i data-lucide="globe" class="w-3 h-3"></i>Paste Web</span>`
                     : photo.sourceType === 'paste-local'
-                      ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#242424] text-white shadow"><i data-lucide="clipboard-paste" class="w-3 h-3"></i>Paste Lokal</span>`
-                      : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#242424]/90 text-neutral-200 shadow"><i data-lucide="hard-drive" class="w-3 h-3"></i>Lokal</span>`;
+                      ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#242424]/90 text-white border border-[#383838] shadow"><i data-lucide="clipboard-paste" class="w-3 h-3"></i>Paste Lokal</span>`
+                      : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#242424]/90 text-neutral-200 border border-[#383838] shadow"><i data-lucide="hard-drive" class="w-3 h-3"></i>Lokal</span>`;
 
               const gpsRowHtml = hasGps
                 ? `
-                  <div class="flex items-center justify-between gap-1.5 text-[11px] text-[#242424] dark:text-[#FCC265]">
+                  <div class="flex items-center justify-between gap-1.5 text-[11px] text-neutral-200">
                     <span class="font-mono truncate" title="${escapeHtml(meta.utmRaw ? meta.utmRaw + ' → ' + meta.gpsFormatted : meta.gpsFormatted)}">${escapeHtml(meta.gpsFormatted)}</span>
                     <div class="flex items-center gap-1 shrink-0">
-                      <button type="button" onclick="copyTextToClipboard('${escapeHtml(meta.gpsFormatted)}', 'Koordinat GPS disalin!')" class="px-1.5 py-0.5 rounded bg-[#FCC265]/30 dark:bg-[#FCC265]/20 hover:bg-[#FCC265]/50 text-[#242424] dark:text-[#FCC265] font-bold" title="Salin Koordinat">Salin</button>
+                      <button type="button" onclick="copyTextToClipboard('${escapeHtml(meta.gpsFormatted)}', 'Koordinat GPS disalin!')" class="px-1.5 py-0.5 rounded bg-[#242424] hover:border-[#FB5F08] border border-[#383838] text-white font-bold" title="Salin Koordinat">Salin</button>
                       <a href="${escapeHtml(meta.googleMapsUrl)}" target="_blank" rel="noopener noreferrer" class="px-1.5 py-0.5 rounded bg-[#FB5F08] hover:bg-[#e05204] text-white font-bold" title="Buka di Google Maps">Peta</a>
                     </div>
                   </div>
                 `
-                : `<div class="text-[11px] text-neutral-400 dark:text-neutral-500 italic">Koordinat GPS tidak terdeteksi</div>`;
+                : `<div class="text-[11px] text-neutral-500 italic">Koordinat GPS tidak terdeteksi</div>`;
 
               return `
-                <div class="group bg-neutral-50 dark:bg-[#1b1b1b] rounded-2xl border border-neutral-200 dark:border-[#383838] overflow-hidden flex flex-col shadow-sm hover:shadow-md transition">
-                  <div class="relative aspect-[4/3] bg-neutral-200 dark:bg-[#141414] overflow-hidden">
+                <div class="group bg-[#242424] rounded-2xl border border-[#383838] overflow-hidden flex flex-col shadow-sm hover:border-[#FB5F08]/60 transition">
+                  <div class="relative aspect-[4/3] bg-[#161616] overflow-hidden">
                     <img src="${photo.dataUrl}" alt="Foto ${pIdx + 1}" onclick="openLightbox('${act.id}', '${photo.id}')" class="w-full h-full object-cover cursor-zoom-in group-hover:scale-[1.02] transition-transform duration-300" />
                     <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5">
-                      <span class="px-2 py-0.5 rounded-lg bg-[#242424]/90 text-[#FCC265] text-[11px] font-extrabold">#${pIdx + 1}</span>
+                      <span class="px-2 py-0.5 rounded-lg bg-[#242424]/90 text-white border border-[#383838] text-[11px] font-extrabold">#${pIdx + 1}</span>
                       ${badgeHtml}
                     </div>
                     <div class="absolute top-2.5 right-2.5 flex items-center gap-1">
-                      ${pIdx > 0 ? `<button type="button" onclick="movePhotoOrder('${act.id}', '${photo.id}', -1)" title="Geser Kiri" class="p-1.5 rounded-lg bg-[#242424]/85 hover:bg-[#242424] text-white"><i data-lucide="arrow-left" class="w-3.5 h-3.5"></i></button>` : ''}
-                      ${pIdx < act.photos.length - 1 ? `<button type="button" onclick="movePhotoOrder('${act.id}', '${photo.id}', 1)" title="Geser Kanan" class="p-1.5 rounded-lg bg-[#242424]/85 hover:bg-[#242424] text-white"><i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></button>` : ''}
-                      <button type="button" onclick="triggerRetakePhoto('${act.id}', '${photo.id}')" title="Ganti Foto" class="p-1.5 rounded-lg bg-[#FCC265] hover:bg-[#f5b449] text-[#242424]"><i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i></button>
+                      ${pIdx > 0 ? `<button type="button" onclick="movePhotoOrder('${act.id}', '${photo.id}', -1)" title="Geser Kiri" class="p-1.5 rounded-lg bg-[#242424]/90 hover:bg-[#FB5F08] text-white border border-[#383838]"><i data-lucide="arrow-left" class="w-3.5 h-3.5"></i></button>` : ''}
+                      ${pIdx < act.photos.length - 1 ? `<button type="button" onclick="movePhotoOrder('${act.id}', '${photo.id}', 1)" title="Geser Kanan" class="p-1.5 rounded-lg bg-[#242424]/90 hover:bg-[#FB5F08] text-white border border-[#383838]"><i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></button>` : ''}
+                      <button type="button" onclick="triggerRetakePhoto('${act.id}', '${photo.id}')" title="Ganti Foto" class="p-1.5 rounded-lg bg-[#242424]/90 hover:bg-[#FB5F08] text-white border border-[#383838]"><i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i></button>
                       <button type="button" onclick="confirmDeletePhoto('${act.id}', '${photo.id}')" title="Hapus Foto" class="p-1.5 rounded-lg bg-[#FB5F08] hover:bg-[#e05204] text-white"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
                     </div>
                   </div>
                   <div class="p-3.5 space-y-2.5 flex-1 flex flex-col justify-between">
                     <div>
-                      <label class="block text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-1">Keterangan Foto</label>
-                      <textarea rows="2" placeholder="Ketik keterangan foto di sini (opsional)..." onchange="updatePhotoCaption('${act.id}', '${photo.id}', this.value)" class="w-full px-3 py-2 rounded-xl border border-neutral-300 dark:border-[#383838] bg-white dark:bg-[#242424] text-xs sm:text-sm focus:ring-2 focus:ring-[#FB5F08] outline-none resize-none">${escapeHtml(photo.caption || '')}</textarea>
+                      <label class="block text-[11px] font-semibold uppercase tracking-wider text-neutral-400 mb-1">Keterangan Foto</label>
+                      <textarea rows="2" placeholder="Ketik keterangan foto di sini (opsional)..." onchange="updatePhotoCaption('${act.id}', '${photo.id}', this.value)" class="w-full px-3 py-2 rounded-xl border border-[#383838] bg-[#1c1c1c] text-white text-xs sm:text-sm focus:ring-2 focus:ring-[#FB5F08] outline-none resize-none">${escapeHtml(photo.caption || '')}</textarea>
                     </div>
 
                     <!-- Kotak Metadata Foto (Eksklusif Halaman Web, Tidak Masuk DOCX) -->
-                    <div class="p-2.5 rounded-xl bg-neutral-100/90 dark:bg-[#242424] border border-neutral-200/80 dark:border-[#383838] space-y-1.5">
+                    <div class="p-2.5 rounded-xl bg-[#1c1c1c] border border-[#383838] space-y-1.5">
                       <div class="flex items-center justify-between">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-[#FB5F08] dark:text-[#FCC265] flex items-center gap-1">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-[#FB5F08] flex items-center gap-1">
                           <i data-lucide="info" class="w-3 h-3"></i>
                           <span>${meta.detectedViaTimemark ? 'Metadata Timemark (Web)' : 'Metadata Foto (Web)'}</span>
                         </span>
                         ${meta.cameraModel ? `<span class="text-[10px] text-neutral-400 truncate max-w-[120px]" title="${escapeHtml(meta.cameraModel)}">${escapeHtml(meta.cameraModel)}</span>` : meta.altitude ? `<span class="text-[10px] text-neutral-400">${escapeHtml(meta.altitude)}</span>` : ''}
                       </div>
-                      <div class="flex items-center gap-1.5 text-[11px] text-[#242424] dark:text-neutral-200 font-medium">
+                      <div class="flex items-center gap-1.5 text-[11px] text-neutral-200 font-medium">
                         <i data-lucide="calendar-clock" class="w-3.5 h-3.5 text-[#FB5F08] shrink-0"></i>
                         <span class="truncate">${escapeHtml(metaDateText)}</span>
                       </div>
@@ -1728,12 +1672,12 @@
                         <i data-lucide="navigation" class="w-3.5 h-3.5 text-[#FB5F08] shrink-0"></i>
                         <div class="flex-1 min-w-0">${gpsRowHtml}</div>
                       </div>
-                      ${meta.addressLine ? `<div class="text-[10px] text-neutral-500 dark:text-neutral-400 truncate" title="${escapeHtml(meta.addressLine)}">${escapeHtml(meta.addressLine)}</div>` : ''}
+                      ${meta.addressLine ? `<div class="text-[10px] text-neutral-400 truncate" title="${escapeHtml(meta.addressLine)}">${escapeHtml(meta.addressLine)}</div>` : ''}
                     </div>
 
                     <div>
                       <label class="block text-[10px] font-semibold uppercase tracking-wider text-neutral-400 mb-0.5">Waktu Foto (Sesi)</label>
-                      <input type="text" value="${escapeHtml(photo.timestampFormatted || '')}" onchange="updatePhotoTimestamp('${act.id}', '${photo.id}', this.value)" class="w-full px-2.5 py-1.5 rounded-lg border border-neutral-200 dark:border-[#383838] bg-white/80 dark:bg-[#242424] text-[11px] text-neutral-600 dark:text-neutral-300 outline-none focus:ring-1 focus:ring-[#FB5F08]" />
+                      <input type="text" value="${escapeHtml(photo.timestampFormatted || '')}" onchange="updatePhotoTimestamp('${act.id}', '${photo.id}', this.value)" class="w-full px-2.5 py-1.5 rounded-lg border border-[#383838] bg-[#1c1c1c] text-[11px] text-neutral-300 outline-none focus:ring-1 focus:ring-[#FB5F08]" />
                     </div>
                   </div>
                 </div>
@@ -1742,18 +1686,18 @@
             .join('');
 
           return `
-            <section data-session-card="${act.id}" onclick="setActiveActivity('${act.id}')" onmouseenter="setActiveActivity('${act.id}')" class="bg-white dark:bg-[#242424] rounded-2xl border border-neutral-200 dark:border-[#383838] shadow-sm overflow-hidden transition-shadow ${isCurrentSession ? 'ring-2 ring-[#FB5F08]/70' : ''}">
-              <div class="px-5 py-4 border-b border-neutral-200 dark:border-[#383838] flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-neutral-50/70 dark:bg-[#202020]">
+            <section data-session-card="${act.id}" onclick="setActiveActivity('${act.id}')" onmouseenter="setActiveActivity('${act.id}')" class="bg-[#1c1c1c] rounded-2xl border border-[#383838] shadow-sm overflow-hidden transition-shadow ${isCurrentSession ? 'ring-2 ring-[#FB5F08]/70' : ''}">
+              <div class="px-5 py-4 border-b border-[#383838] flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#181818]">
                 <div class="space-y-1.5">
                   <div class="flex flex-wrap items-center gap-2">
-                    <h2 class="text-base sm:text-lg font-bold text-[#242424] dark:text-white">${titleDisplay}</h2>
+                    <h2 class="text-base sm:text-lg font-bold text-white">${titleDisplay}</h2>
                     ${appState.activities.length > 1 && isCurrentSession ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FB5F08] text-white">Target Paste Aktif</span>` : ''}
                   </div>
                   ${metaChips ? `<div class="flex flex-wrap items-center gap-1.5">${metaChips}</div>` : ''}
-                  ${act.description ? `<p class="text-xs text-neutral-600 dark:text-neutral-400">${escapeHtml(act.description)}</p>` : ''}
+                  ${act.description ? `<p class="text-xs text-neutral-400">${escapeHtml(act.description)}</p>` : ''}
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
-                  <button type="button" onclick="openEditActivityModal('${act.id}')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-neutral-300 dark:border-[#3a3a3a] bg-white dark:bg-[#2c2c2c] text-[#242424] dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-[#353535]">
+                  <button type="button" onclick="openEditActivityModal('${act.id}')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-[#383838] bg-[#242424] text-neutral-200 hover:border-[#FB5F08]">
                     <i data-lucide="edit-3" class="w-3.5 h-3.5 text-[#FB5F08]"></i>
                     <span>Edit Info</span>
                   </button>
@@ -1766,14 +1710,14 @@
 
               <div class="p-5 space-y-5">
                 <!-- Dropzone Upload & Paste Foto -->
-                <div ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDropFiles(event, '${act.id}')" class="relative rounded-2xl border-2 border-dashed border-neutral-300 dark:border-[#444444] hover:border-[#FB5F08] dark:hover:border-[#FB5F08] bg-neutral-50/70 dark:bg-[#1b1b1b] p-5 text-center transition">
+                <div ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDropFiles(event, '${act.id}')" class="relative rounded-2xl border-2 border-dashed border-[#383838] hover:border-[#FB5F08] bg-[#242424] p-5 text-center transition">
                   <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
                     <div class="w-12 h-12 rounded-2xl bg-[#FB5F08]/15 text-[#FB5F08] flex items-center justify-center shrink-0">
                       <i data-lucide="image-plus" class="w-6 h-6"></i>
                     </div>
                     <div class="text-center sm:text-left">
-                      <p class="text-sm font-bold text-[#242424] dark:text-neutral-100">Upload atau Paste Foto (Web &amp; Perangkat Lokal)</p>
-                      <p class="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">Tarik &amp; lepas foto, pilih dari file, atau salin gambar lalu tekan <kbd class="px-1.5 py-0.5 text-[11px] font-semibold bg-white dark:bg-[#242424] border border-neutral-300 dark:border-[#3a3a3a] rounded">Ctrl+V</kbd></p>
+                      <p class="text-sm font-bold text-white">Upload atau Paste Foto (Web &amp; Perangkat Lokal)</p>
+                      <p class="text-xs text-neutral-400 mt-0.5">Tarik &amp; lepas foto, pilih dari file, atau salin gambar lalu tekan <kbd class="px-1.5 py-0.5 text-[11px] font-semibold bg-[#1c1c1c] border border-[#383838] text-[#FB5F08] rounded">Ctrl+V</kbd></p>
                     </div>
                     <div class="flex flex-wrap items-center justify-center gap-2 shrink-0">
                       <label class="cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#FB5F08] hover:bg-[#e05204] text-white shadow-sm transition">
@@ -1781,11 +1725,11 @@
                         <span>Pilih Foto</span>
                         <input type="file" accept="image/*" multiple class="hidden" onchange="handleFileSelect(event, '${act.id}')" />
                       </label>
-                      <button type="button" onclick="pasteFromClipboardButton('${act.id}')" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold border border-[#FCC265] bg-[#FCC265]/25 dark:bg-[#FCC265]/15 text-[#242424] dark:text-[#FCC265] hover:bg-[#FCC265]/40 transition" title="Tempel gambar yang sudah disalin dari web atau perangkat">
+                      <button type="button" onclick="pasteFromClipboardButton('${act.id}')" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold border border-[#383838] bg-[#1c1c1c] text-white hover:border-[#FB5F08] transition" title="Tempel gambar yang sudah disalin dari web atau perangkat">
                         <i data-lucide="clipboard-paste" class="w-4 h-4 text-[#FB5F08]"></i>
                         <span>Paste</span>
                       </button>
-                      <label class="cursor-pointer inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#242424] hover:bg-black text-[#FCC265] border border-[#3a3a3a] transition">
+                      <label class="cursor-pointer inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#1c1c1c] hover:border-[#FB5F08] text-white border border-[#383838] transition">
                         <i data-lucide="camera" class="w-4 h-4 text-[#FB5F08]"></i>
                         <span>Kamera</span>
                         <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleFileSelect(event, '${act.id}')" />
@@ -1798,7 +1742,7 @@
                 ${
                   (act.photos || []).length > 0
                     ? `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${photosHtml}</div>`
-                    : `<div class="text-center py-6 text-xs text-neutral-400 dark:text-neutral-500">Belum ada foto di sesi ini. Unggah file atau tekan Ctrl+V untuk menempel gambar.</div>`
+                    : `<div class="text-center py-6 text-xs text-neutral-500">Belum ada foto di sesi ini. Unggah file atau tekan Ctrl+V untuk menempel gambar.</div>`
                 }
               </div>
             </section>
@@ -2035,7 +1979,6 @@
           if (exifMetadata.gpsFormatted) gpsDetectedCount++;
           if (exifMetadata.detectedViaTimemark) timemarkOcrCount++;
 
-          // Jika Nama Site pada sesi masih kosong, otomatis isi dari baris lokasi pada watermark Timemark
           const detectedLocation = (exifMetadata.addressLine || '').trim();
           if (!act.location && detectedLocation) {
             act.location = detectedLocation;
@@ -2386,8 +2329,8 @@
       if (modalStateLabel) {
         modalStateLabel.textContent = enabled ? 'ON' : 'OFF';
         modalStateLabel.className = enabled
-          ? 'text-xs font-extrabold text-[#FB5F08] dark:text-[#FCC265]'
-          : 'text-xs font-extrabold text-neutral-500 dark:text-neutral-400';
+          ? 'text-xs font-extrabold text-[#FB5F08]'
+          : 'text-xs font-extrabold text-neutral-400';
       }
 
       if (openLink) {
@@ -3132,7 +3075,7 @@
       });
 
       const blob = await Packer.toBlob(doc);
-      const baseTitle = sanitizeFileName(cfg.periodLoc || cfg.docTitle || 'BLiP_Dokumentasi_Kegiatan');
+      const baseTitle = sanitizeFileName(cfg.periodLoc || cfg.docTitle || 'DocuWork_Dokumentasi_Kegiatan');
       const finalName = `${baseTitle}_${new Date().toISOString().slice(0, 10)}.docx`;
       return { blob, finalName };
     }
@@ -3223,7 +3166,7 @@
           await navigator.share({
             files: [file],
             title: built.finalName,
-            text: 'Laporan Dokumentasi Kegiatan BLiP DocuWork'
+            text: 'Laporan Dokumentasi Kegiatan DocuWork'
           });
           showToast('File .DOCX siap disimpan melalui menu berbagi perangkat.', 'success');
           return;
@@ -3242,13 +3185,6 @@
      * ============================================================================
      */
     window.addEventListener('DOMContentLoaded', async () => {
-      try {
-        const savedTheme = localStorage.getItem('docuwork_theme');
-        if (savedTheme === 'dark') {
-          document.documentElement.classList.add('dark');
-        }
-      } catch (_) {}
-
       startLiveClock();
       try {
         await initIndexedDB();
